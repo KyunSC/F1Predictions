@@ -63,3 +63,9 @@ frontend/next-env.d.ts
 # Agent instructions
 AGENTS.md
 CLAUDE.md
+
+# CatBoost training logs
+catboost_info/
+
+# Local Claude Code settings and worktrees
+.claude/
