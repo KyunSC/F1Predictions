@@ -1,4 +1,5 @@
 """Offline tests for collecting fastest-lap and DHL pit-stop data."""
+import http.client
 import io
 import json
 import tempfile
@@ -179,11 +180,31 @@ class GetJsonTest(unittest.TestCase):
             ad.get_json('https://example')
         self.assertEqual(urlopen.call_count, ad.RETRIES + 1)
 
-    def test_a_network_failure_is_a_download_error(self):
-        with patch('urllib.request.urlopen', side_effect=urllib.error.URLError('offline')), \
-                self.assertRaises(ad.DownloadError):
+    def test_a_network_failure_is_retried_then_a_download_error(self):
+        with patch('urllib.request.urlopen', side_effect=urllib.error.URLError('offline')) as urlopen, \
+                patch.object(ad.time, 'sleep'), self.assertRaises(ad.DownloadError):
             ad.get_json('https://example')
+        self.assertEqual(urlopen.call_count, ad.RETRIES + 1)
         self.assertFalse(issubclass(ad.DownloadError, ad.DATA_ERRORS))
+
+    def test_a_cut_short_read_or_timeout_is_retried(self):
+        for failure in (http.client.IncompleteRead(b'[1'), ConnectionResetError(), TimeoutError()):
+            broken = Response(b'')
+            broken.read = lambda *a, failure=failure: (_ for _ in ()).throw(failure)
+            with patch('urllib.request.urlopen', side_effect=[broken, Response(b'[1]')]), \
+                    patch.object(ad.time, 'sleep'):
+                self.assertEqual(ad.get_json('https://example'), [1], failure)
+
+    def test_an_answer_that_is_not_utf8_json_is_a_download_error(self):
+        for body in (b'\xff\xfe', b'<html>'):
+            with patch('urllib.request.urlopen', return_value=Response(body)), self.assertRaises(ad.DownloadError):
+                ad.get_json('https://example')
+
+    def test_a_long_retry_after_is_capped(self):
+        with patch('urllib.request.urlopen', side_effect=[http_error(429, '86400'), Response(b'[]')]), \
+                patch.object(ad.time, 'sleep') as sleep:
+            ad.get_json('https://example')
+        sleep.assert_called_with(ad.MAX_RETRY_WAIT)
 
     def test_paces_requests(self):
         with patch.object(ad, 'REQUEST_GAP', 1.0), patch.object(ad.time, 'sleep') as sleep, \
@@ -216,6 +237,14 @@ class FetchOpenF1Test(unittest.TestCase):
     def test_an_answer_that_is_not_a_list_stops_the_run(self):
         with patch.object(ad, 'get_json', return_value=dict(detail='error')), self.assertRaises(ad.DownloadError):
             ad.fetch_openf1('laps', 11404, self.cache)
+
+    def test_a_cut_short_cache_file_is_downloaded_again(self):
+        (self.cache / 'laps-11404.json').write_text('[{"lap_number": 1}, {"lap_')
+        with patch.object(ad, 'get_json', return_value=[dict(lap_number=1)]) as get:
+            self.assertEqual(ad.fetch_openf1('laps', 11404, self.cache), [dict(lap_number=1)])
+        get.assert_called_once()
+        self.assertEqual(json.loads((self.cache / 'laps-11404.json').read_text()), [dict(lap_number=1)])
+        self.assertEqual([p.name for p in self.cache.iterdir()], ['laps-11404.json'])
 
 
 class MatchSessionTest(unittest.TestCase):
@@ -262,6 +291,38 @@ class BuildLapsTest(unittest.TestCase):
     def test_pit_laps_and_laps_without_sectors_are_not_accurate(self):
         laps, _ = self.build(driver_laps(3, [90.0] * 6, pit_out={4}, no_sectors={6}), race=False)
         self.assertEqual(accurate(laps), [1, 2, 5])
+        self.assertEqual(laps.loc[laps['Trusted'], 'LapNumber'].tolist(), [1, 2, 3, 5])
+
+    def test_a_lap_whose_sectors_do_not_add_up_is_not_trusted(self):
+        # Miami 2026 FP1: a 60.351 s lap whose sectors add up to 202.6 s.
+        rows = driver_laps(3, [90.0, 60.351, 90.0])
+        rows[1].update(duration_sector_1=69.447, duration_sector_2=37.656, duration_sector_3=95.517)
+        laps, _ = self.build(rows, race=False)
+        self.assertEqual(laps.loc[laps['Trusted'], 'LapNumber'].tolist(), [1, 3])
+        self.assertEqual(accurate(laps), [1, 3])
+
+    def test_an_untimed_lap_under_a_vsc_still_excludes_the_next_lap(self):
+        times = [90.0, 90.0, None, 90.0, 90.0, 90.0]  # lap 3 runs 180-270 s
+        laps, _ = self.build(driver_laps(3, times), [
+            message('VSC DEPLOYED', at(200), category='SafetyCar'),
+            message('VSC ENDING', at(250), category='SafetyCar')], race=False)
+        self.assertEqual(accurate(laps), [1, 2, 5, 6])
+
+    def test_laps_that_start_after_the_chequered_flag_are_not_accurate(self):
+        laps, _ = self.build(driver_laps(3, self.TEN), [
+            message('CHEQUERED FLAG', at(400), category='Flag', flag='CHEQUERED', scope='Track')], race=False)
+        self.assertEqual(accurate(laps), [1, 2, 3, 4, 5])  # lap 5 started at 360 s and stands
+        # Qualifying: the next part starts again.
+        laps, _ = self.build(driver_laps(3, self.TEN), [
+            message('CHEQUERED FLAG', at(400), category='Flag', flag='CHEQUERED', scope='Track'),
+            message('SESSION STARTED', at(600), category='SessionStatus')], race=False)
+        self.assertEqual(accurate(laps), [1, 2, 3, 4, 5, 8, 9, 10])
+
+    def test_a_car_missing_from_the_driver_list_is_a_data_error(self):
+        for drivers in ([], DRIVERS[1:]):
+            data = dict(openf1(driver_laps(3, self.TEN)), drivers=drivers)
+            with self.assertRaisesRegex(ValueError, 'no driver for car 3'):
+                ad.build_laps(data, RACE_SESSION, True)
 
     def test_stints_give_compound_and_tyre_life(self):
         stints = [dict(driver_number=3, stint_number=1, lap_start=1, lap_end=3, compound='SOFT', tyre_age_at_start=2),
@@ -384,6 +445,21 @@ class FastestLapsTest(unittest.TestCase):
         self.assertEqual(best.loc['VER', 'LapsCompleted'], 2)
         self.assertEqual(unmatched, [])
 
+    def test_laps_completed_leaves_out_the_lap_a_car_stopped_on(self):
+        # OpenF1 adds an untimed lap for the one a car retires on (China 2026, VER lap 46).
+        data = openf1(driver_laps(3, [81.0, 80.5, None]) + driver_laps(44, [80.2, 80.6, 80.7]))
+        best = self.run_race(data)[0].set_index('Driver')
+        self.assertEqual(best.loc['VER', 'LapsCompleted'], 2)
+        self.assertEqual(best.loc['HAM', 'LapsCompleted'], 3)
+
+    def test_an_untrusted_lap_is_never_the_fastest(self):
+        laps = driver_laps(3, [81.0, 60.4]) + driver_laps(44, [80.6, 80.4, 79.0], no_sectors={3})
+        laps[1].update(duration_sector_1=69.4, duration_sector_2=37.7, duration_sector_3=95.5)
+        rows, _ = self.run_race(openf1(laps))
+        best = rows.set_index('Driver')
+        self.assertEqual(rows.loc[rows['IsFastest'], 'Driver'].tolist(), ['HAM'])
+        self.assertEqual((best.loc['HAM', 'BestLapSeconds'], best.loc['VER', 'BestLapSeconds']), (80.4, 81.0))
+
     def test_ties_go_to_the_lap_that_ended_first(self):
         data = openf1(driver_laps(3, [80.0], at(10)) + driver_laps(44, [80.0], T0))
         rows, _ = self.run_race(data)
@@ -409,9 +485,23 @@ class LongRunTest(unittest.TestCase):
         rows = []
         for i, seconds in enumerate(times):
             rows.append(dict(Driver='VER', LapNumber=i + 1, LapTime=pd.Timedelta(seconds, unit='s'), Deleted=False,
-                             IsAccurate=True if accurate is None else accurate[i], Stint=float(stint),
+                             Trusted=True, IsAccurate=True if accurate is None else accurate[i], Stint=float(stint),
                              TyreLife=float(i + 1), Compound='MEDIUM'))
         return pd.DataFrame(rows)
+
+    def test_a_stint_of_mostly_cool_down_laps_is_not_a_long_run(self):
+        # Singapore 2026 FP1, BOR: one push lap, then cool-down laps that set the stint's median.
+        times = [94.7, 153.2, 155.1, 151.1, 153.3, 152.0]
+        self.assertTrue(all(v is None for v in ad.long_run(self.stint(times)).values()))
+        result = ad.long_run(self.stint([94.7, 153.2, 99.0, 99.2, 99.4, 99.6, 99.8, 152.0]))
+        self.assertEqual((result['LongRunLaps'], result['LongRunMedianSeconds']), (6, 99.3))
+
+    def test_the_cool_down_limit_uses_the_best_trusted_lap(self):
+        frame = self.stint([80.0] + [90.0 + i / 10 for i in range(6)])
+        frame.loc[0, ['Trusted', 'IsAccurate']] = False  # 80.0 is untrusted, so 90.0 is the best
+        self.assertEqual(ad.long_run(frame)['LongRunLaps'], 6)
+        frame.loc[0, 'Trusted'] = True  # 115% of 80.0 is 92.0: the stint still counts
+        self.assertEqual(ad.long_run(frame)['LongRunLaps'], 6)
 
     def test_slope_is_positive_when_lap_times_rise(self):
         result = ad.long_run(self.stint([90.0, 90.1, 90.2, 90.3, 90.4, 90.5]))
@@ -482,9 +572,20 @@ class SessionSummaryTest(unittest.TestCase):
             fetch.assert_not_called()
 
     def test_reports_a_practice_session_without_accurate_laps(self):
-        laps = driver_laps(3, [81.0, 80.5], FP2_START, pit_out={1, 2})
-        _, notes = self.summarise(openf1(laps, [green(FP2_START)]))
+        laps = driver_laps(3, [81.0, 80.5], FP2_START)
+        red = message('RED FLAG', at(-60, FP2_START), category='Flag', flag='RED', scope='Track')
+        _, notes = self.summarise(openf1(laps, [green(FP2_START), red]))
         self.assertTrue(any('IsAccurate' in n for n in notes))
+
+    def test_out_laps_and_laps_without_sectors_are_not_a_best_lap(self):
+        # Singapore 2026 Q, HAD: a 290.592 s out-lap was his only undeleted lap.
+        start = FP2_START + pd.Timedelta(23, unit='h')
+        laps = (driver_laps(3, [80.5], start) + driver_laps(44, [290.6, 80.2], start, pit_out={1})
+                + driver_laps(63, [93.2, 80.9], start, no_sectors={1}))
+        deleted = message('CAR 44 (HAM) TIME 1:20.200 DELETED - TRACK LIMITS AT TURN 1 LAP 2 14:03:20',
+                          at(400, start))
+        rows, _ = self.summarise(openf1(laps, [green(start), deleted]), 'Q')
+        self.assertEqual(rows.set_index('Driver')['BestLapSeconds'].to_dict(), dict(VER=80.5, RUS=80.9))
 
 
 def jolpica_race(name, date, clock, code, number, lap_time):
@@ -560,6 +661,21 @@ class FetchDhlTest(unittest.TestCase):
         self.assertTrue(urlopen.call_args[0][0].full_url.endswith('/7373?event=1181'))
         with patch('urllib.request.urlopen', return_value=reply(data)) as urlopen:
             ad.fetch_dhl(7373, event=1181, cache_dir=self.cache, refresh=True)
+        urlopen.assert_called_once()
+
+    def test_the_event_list_is_downloaded_every_run(self):
+        # DHL adds events during the season (the relocated Bahrain GP).
+        with patch('urllib.request.urlopen', side_effect=lambda *a, **k: reply(EVENTS)) as urlopen:
+            ad.fetch_dhl(7375, cache_dir=self.cache)
+            self.assertEqual(ad.fetch_dhl(7375, cache_dir=self.cache), EVENTS)
+        self.assertEqual(urlopen.call_count, 2)
+        self.assertEqual(list(self.cache.iterdir()), [])
+
+    def test_a_cut_short_cache_file_is_downloaded_again(self):
+        (self.cache / '7373-1181.json').write_text('{"chart": [')
+        data = dict(chart=[stop('VER', 'Red Bull', 2.2)], event_id=1181)
+        with patch('urllib.request.urlopen', return_value=reply(data)) as urlopen:
+            self.assertEqual(ad.fetch_dhl(7373, event=1181, cache_dir=self.cache), data)
         urlopen.assert_called_once()
 
     def test_does_not_cache_an_empty_chart(self):
@@ -722,10 +838,11 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(len(report['fastest_mismatches']), 1)
 
     def test_an_unreachable_jolpica_skips_only_the_check(self):
-        outputs, report = self.run_collect(official=ad.DownloadError('offline'))
-        self.assertIsNone(report['fastest_mismatches'])
-        self.assertTrue(any('check skipped' in n for n in report['notes']))
-        self.assertEqual(len(outputs['fastest_laps']), 3)
+        for failure in (ad.DownloadError('offline'), KeyError('MRData')):
+            outputs, report = self.run_collect(official=failure)
+            self.assertIsNone(report['fastest_mismatches'])
+            self.assertTrue(any('check skipped' in n for n in report['notes']))
+            self.assertEqual(len(outputs['fastest_laps']), 3)
 
 
 class MainTest(unittest.TestCase):

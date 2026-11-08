@@ -24,7 +24,9 @@ Run: python collect_award_data.py [--year 2026] [--refresh]
 --refresh re-downloads the cached OpenF1 and DHL data; FastF1's schedule cache is never renewed.
 """
 import argparse
+import http.client
 import json
+import os
 import re
 import time
 import urllib.error
@@ -47,7 +49,8 @@ OPENF1_API = 'https://api.openf1.org/v1'
 JOLPICA_API = 'https://api.jolpi.ca/ergast/f1'
 USER_AGENT = 'F1Predictions award data collector'
 REQUEST_GAP = 1.0  # seconds between requests; OpenF1 and Jolpica publish no limit, so stay polite
-RETRIES = 4        # for HTTP 429 and 5xx, with growing waits
+RETRIES = 4        # for HTTP 429 and 5xx and network failures, with growing waits
+MAX_RETRY_WAIT = 300  # seconds; a longer Retry-After is cut to this
 # FastF1 and OpenF1 session starts must agree this closely to count as the same session.
 SESSION_MATCH = timedelta(hours=2)
 # OpenF1 has filed messages from an earlier session of the weekend under the race, so only
@@ -100,7 +103,11 @@ SESSION_CODES = {name: code for code, name in WEEKEND_SESSIONS.items()}
 RACE_SESSION = 'Race'
 PRACTICE = ('FP1', 'FP2', 'FP3')
 LONG_RUN_MIN_LAPS = 5
-LONG_RUN_CUTOFF = 1.07
+LONG_RUN_PACE_LIMIT = 1.15  # laps slower than this times the driver's best lap are cool-down laps
+LONG_RUN_CUTOFF = 1.07      # then laps slower than this times the stint's median are traffic laps
+# OpenF1's sector times add up to the lap time within 0.01 s except on corrupt laps, which can
+# be minutes out (Miami 2026 FP1 has a 60.351 s lap whose sectors add up to 202.6 s).
+SECTOR_SUM_TOLERANCE = 0.05
 # Data problems skip one session and are reported. DownloadError and MissingMessagesError are
 # not caught, so they stop the run before anything is written.
 DATA_ERRORS = (ValueError,)
@@ -192,8 +199,9 @@ _last_request = [float('-inf')]
 def get_json(url, missing=None):
     """GET a JSON document, at most one request per REQUEST_GAP seconds.
 
-    HTTP 429 and 5xx are retried with growing waits. A 404 returns `missing` when it is given
-    (OpenF1 answers 404 for "no results"). Anything else raises DownloadError.
+    HTTP 429 and 5xx, timeouts and dropped connections are retried with growing waits. A 404
+    returns `missing` when it is given (OpenF1 answers 404 for "no results"). Anything else,
+    including an answer that is not UTF-8 JSON, raises DownloadError.
     """
     for attempt in range(RETRIES + 1):
         wait = _last_request[0] + REQUEST_GAP - time.monotonic()
@@ -203,30 +211,58 @@ def get_json(url, missing=None):
         request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Accept': 'application/json'})
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
-                return json.loads(response.read().decode('utf-8'))
+                body = response.read()
         except urllib.error.HTTPError as error:
             if error.code == 404 and missing is not None:
                 return missing
             if (error.code == 429 or error.code >= 500) and attempt < RETRIES:
                 retry_after = error.headers.get('Retry-After') if error.headers else None
-                time.sleep(float(retry_after) if retry_after and retry_after.isdigit() else 5 * 2 ** attempt)
+                time.sleep(min(float(retry_after), MAX_RETRY_WAIT) if retry_after and retry_after.isdigit()
+                           else 5 * 2 ** attempt)
                 continue
             raise DownloadError(f'{url}: HTTP {error.code}') from error
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-            raise DownloadError(f'{url}: {error}') from error
+        except (OSError, http.client.HTTPException) as error:  # URLError, timeouts, cut-short reads
+            if attempt < RETRIES:
+                time.sleep(5 * 2 ** attempt)
+                continue
+            raise DownloadError(f'{url}: {error!r}') from error
+        try:
+            return json.loads(body.decode('utf-8'))
+        except ValueError as error:  # UnicodeDecodeError, JSONDecodeError
+            raise DownloadError(f'{url}: not UTF-8 JSON: {error}') from error
+
+
+def _read_cache(path):
+    """A cached JSON file, or None when there is none. A file that does not parse (a write cut
+    short before atomic writes) is removed so that it is downloaded again."""
+    try:
+        return json.loads(path.read_text())
+    except FileNotFoundError:
+        return None
+    except ValueError:
+        path.unlink(missing_ok=True)
+        return None
+
+
+def _write_cache(path, value):
+    """Write to a temporary file and rename it, so an interrupted run leaves no partial file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(path.name + '.partial')
+    partial.write_text(json.dumps(value, ensure_ascii=False))
+    os.replace(partial, path)
 
 
 def fetch_openf1(endpoint, session_key, cache_dir=CACHE_DIR / 'openf1', refresh=False):
     """One OpenF1 endpoint for one session, as a list, cached on disk when not empty."""
     path = Path(cache_dir) / f'{endpoint}-{session_key}.json'
-    if path.exists() and not refresh:
-        return json.loads(path.read_text())
+    cached = None if refresh else _read_cache(path)
+    if cached is not None:
+        return cached
     rows = get_json(f'{OPENF1_API}/{endpoint}?session_key={session_key}', missing=[])
     if not isinstance(rows, list):
         raise DownloadError(f'OpenF1 {endpoint} for session {session_key}: expected a list, got {rows!r:.200}')
     if rows:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(rows, ensure_ascii=False))
+        _write_cache(path, rows)
     return rows
 
 
@@ -304,6 +340,20 @@ def neutral_windows(messages):
     return sorted(windows, key=lambda w: w[0])
 
 
+def finished_windows(messages):
+    """(start, end) spans from a chequered flag to the next SESSION STARTED (None when the
+    session never restarts). Qualifying has one per part."""
+    windows, start = [], None
+    for m in messages:
+        text = (m.get('message') or '').upper()
+        if start is None and (m.get('flag') == 'CHEQUERED' or text == 'CHEQUERED FLAG'):
+            start = m['date']
+        elif start is not None and text == 'SESSION STARTED':
+            windows.append((start, m['date']))
+            start = None
+    return windows + ([(start, None)] if start is not None else [])
+
+
 def apply_deletions(laps, messages, lap_offset):
     """Set laps['Deleted'] from race-control messages and return the ones that matched no lap.
 
@@ -357,25 +407,36 @@ def build_laps(data, session, race):
     no lap.
 
     Columns: Driver, DriverNumber, Team, LapNumber, LapStart, LapTime, Time (lap end), Stint,
-    Compound, TyreLife, Deleted, IsAccurate. IsAccurate drops untimed laps, laps without all
-    three sectors, pit out-laps and in-laps, the race's first lap, and laps that overlap a safety
-    car, virtual safety car or red flag, plus each driver's next lap after one.
+    Compound, TyreLife, Deleted, Trusted, IsAccurate.
+
+    Trusted marks a lap time that can stand as a best lap: timed in all three sectors, the
+    sectors adding up to the lap time, and not a pit out-lap. IsAccurate, for long runs, also
+    drops pit in-laps, the race's first lap, laps that overlap a safety car, virtual safety car
+    or red flag, each driver's next lap after one, and laps that start after a chequered flag.
+
+    Raises ValueError when OpenF1 has no laps, or a car with laps is missing from its driver
+    list: deletion messages can name a driver by code, so they would match nothing.
     """
     drivers = {d['driver_number']: d for d in data['drivers']}
+    unlisted = sorted({lap['driver_number'] for lap in data['laps']} - set(drivers))
+    if unlisted:
+        raise ValueError(f'OpenF1 lists no driver for car {", ".join(map(str, unlisted))}')
     rows = []
     for lap in data['laps']:
         number, duration = lap['driver_number'], lap.get('lap_duration')
-        driver = drivers.get(number, {})
+        driver = drivers[number]
+        sectors = [lap.get(f'duration_sector_{i}') for i in (1, 2, 3)]
         rows.append(dict(Driver=driver.get('name_acronym') or str(number), DriverNumber=str(number),
                          Team=driver.get('team_name'), LapNumber=int(lap['lap_number']),
                          LapStart=_utc(lap.get('date_start')),
                          LapSeconds=np.nan if duration is None else float(duration),
-                         Sectors=all(lap.get(f'duration_sector_{i}') is not None for i in (1, 2, 3)),
+                         SectorSum=np.nan if None in sectors else float(sum(sectors)),
                          PitOut=bool(lap.get('is_pit_out_lap'))))
     if not rows:
         raise ValueError('OpenF1 has no laps')
     laps = pd.DataFrame(rows).sort_values(['DriverNumber', 'LapNumber'], kind='stable').reset_index(drop=True)
     laps['LapStart'] = pd.to_datetime(laps['LapStart'], utc=True)
+    laps['Trusted'] = ((laps['SectorSum'] - laps['LapSeconds']).abs() <= SECTOR_SUM_TOLERANCE) & ~laps['PitOut']
     laps['LapTime'] = pd.to_timedelta(laps.pop('LapSeconds'), unit='s')
     laps['Time'] = laps['LapStart'] + laps['LapTime']
 
@@ -393,23 +454,32 @@ def build_laps(data, session, race):
             laps.loc[on, 'TyreLife'] = stint['tyre_age_at_start'] + laps.loc[on, 'LapNumber'] - stint['lap_start'] + 1
 
     messages = session_messages(data['race_control'], session)
+    by_driver = laps['DriverNumber']
+    # An untimed lap has no Time, so it runs until the driver's next lap starts (or is a point).
+    lap_end = laps['Time'].fillna(laps.groupby(by_driver)['LapStart'].shift(-1)).fillna(laps['LapStart'])
     neutral = pd.Series(False, index=laps.index)
     for start, end in neutral_windows(messages):
-        overlaps = laps['Time'] > start
+        overlaps = lap_end > start
         if end is not None:
             overlaps &= laps['LapStart'] < end
         neutral |= overlaps
-    by_driver = laps['DriverNumber']
+    finished = pd.Series(False, index=laps.index)
+    for start, end in finished_windows(messages):
+        after = laps['LapStart'] >= start
+        if end is not None:
+            after &= laps['LapStart'] < end
+        finished |= after
     after_neutral = neutral.groupby(by_driver).shift(1, fill_value=False).astype(bool)
     pit_in = laps['PitOut'].groupby(by_driver).shift(-1, fill_value=False).astype(bool)
-    laps['IsAccurate'] = (laps['LapTime'].notna() & laps['LapStart'].notna() & laps['Sectors'] & ~laps['PitOut']
-                          & ~pit_in & ~neutral & ~after_neutral & ~(race & (laps['LapNumber'] == 1)))
+    laps['IsAccurate'] = (laps['Trusted'] & laps['LapStart'].notna() & ~pit_in & ~neutral & ~after_neutral
+                          & ~finished & ~(race & (laps['LapNumber'] == 1)))
     unmatched = apply_deletions(laps, messages, lap_offset=0 if race else 1)
-    return laps.drop(columns=['Sectors', 'PitOut']), unmatched
+    return laps.drop(columns=['SectorSum', 'PitOut']), unmatched
 
 
 def _timed(laps):
-    return laps[~laps['Deleted'] & laps['LapTime'].notna()]
+    """Laps that can be a driver's best lap: trusted and not deleted."""
+    return laps[~laps['Deleted'] & laps['Trusted']]
 
 
 def _seconds(value):
@@ -427,9 +497,10 @@ def _text(value):
 def fastest_laps(year, event, sessions, cache_dir=CACHE_DIR / 'openf1', refresh=False):
     """Each driver's best valid race lap, and the race's unmatched deletion messages.
 
-    `event` has EventName and RaceStartUtc; `sessions` is OpenF1's session list. Deleted and
-    untimed laps are dropped; disqualified drivers' laps are kept. IsFastest marks the minimum
-    LapTime, ties going to the lap that ended first.
+    `event` has EventName and RaceStartUtc; `sessions` is OpenF1's session list. Only trusted,
+    undeleted laps count (see build_laps); disqualified drivers' laps are kept. IsFastest marks
+    the minimum LapTime, ties going to the lap that ended first. LapsCompleted is the driver's
+    last timed lap: OpenF1 adds an untimed lap for the one a car stops on.
     """
     name = event['EventName']
     session = match_session(sessions, RACE_SESSION, event['RaceStartUtc'])
@@ -440,7 +511,7 @@ def fastest_laps(year, event, sessions, cache_dir=CACHE_DIR / 'openf1', refresh=
     valid = _timed(laps).sort_values(['LapTime', 'Time'], kind='stable')
     if valid.empty:
         raise ValueError(f'{year} {name} race: no valid timed lap')
-    completed = laps.groupby('Driver')['LapNumber'].max()
+    completed = laps[laps['LapTime'].notna()].groupby('Driver')['LapNumber'].max()
     best = valid.groupby('Driver', sort=False).head(1)
     rows = []
     for rank, (_, lap) in enumerate(best.iterrows()):
@@ -455,14 +526,20 @@ def fastest_laps(year, event, sessions, cache_dir=CACHE_DIR / 'openf1', refresh=
 def long_run(laps):
     """A driver's longest clean practice stint: laps, compound, median time and slope per lap.
 
-    Keeps accurate, undeleted laps (see build_laps for what IsAccurate drops), drops laps slower
-    than 107% of their stint's median (cool-down laps), then takes the longest stint with at
-    least 5 laps left. The slope is lap time against tyre life: net degradation including fuel
-    burn-off.
+    `laps` are one driver's laps from build_laps. Keeps accurate, undeleted laps (see build_laps
+    for what IsAccurate drops) and drops cool-down laps, those slower than 115% of the driver's
+    best trusted lap. Within each stint it then drops laps slower than 107% of the stint's
+    median (traffic) and takes the longest stint with at least 5 laps left. The cool-down cut
+    comes first so that a stint of mostly slow laps cannot set its own median. The slope is lap
+    time against tyre life: net degradation including fuel burn-off.
     """
     empty = dict(LongRunLaps=None, LongRunCompound=None, LongRunMedianSeconds=None, LongRunDegPerLap=None)
+    trusted = laps[(laps['Trusted'] == True) & (laps['Deleted'] == False)]  # noqa: E712
+    if trusted.empty:
+        return empty
+    limit = LONG_RUN_PACE_LIMIT * trusted['LapTime'].min()
     clean = laps[(laps['IsAccurate'] == True) & (laps['Deleted'] == False)  # noqa: E712
-                 & laps['LapTime'].notna() & laps['Stint'].notna()]
+                 & (laps['LapTime'] <= limit) & laps['Stint'].notna()]
     best = None
     for _, stint in clean.groupby('Stint', sort=True):
         seconds = stint['LapTime'].dt.total_seconds()
@@ -568,15 +645,17 @@ def fetch_dhl(element, event=None, cache_dir=CACHE_DIR / 'dhl', refresh=False):
     """The `data` object of one DHL award element, cached on disk.
 
     A pit element needs an event, and the feed must answer for that event: it has been seen
-    to return the latest race for a bad event id. Only non-empty, matching answers are cached.
+    to return the latest race for a bad event id. Only non-empty, matching pit answers are
+    cached. The event list is downloaded every run: DHL adds events during the season (the
+    relocated Bahrain GP), and it is one request.
     """
     pit_elements = {e['pit'] for e in DHL_ELEMENTS.values()}
     if element in pit_elements and event is None:
         raise ValueError(f'DHL element {element} needs an event id')
-    cache_dir = Path(cache_dir)
-    path = cache_dir / (f'{element}-{event}.json' if event is not None else f'{element}.json')
-    if path.exists() and not refresh:
-        return json.loads(path.read_text())
+    path = Path(cache_dir) / f'{element}-{event}.json'
+    cached = None if refresh or event is None else _read_cache(path)
+    if cached is not None:
+        return cached
     data = get_json(f'{DHL_API}/{element}' + (f'?event={event}' if event is not None else ''))['data']
     chart = data.get('chart')
     if event is not None:
@@ -584,9 +663,8 @@ def fetch_dhl(element, event=None, cache_dir=CACHE_DIR / 'dhl', refresh=False):
             return data  # no stops published yet
         if data.get('event_id') != event:
             raise ValueError(f'DHL element {element}: asked for event {event}, got {data.get("event_id")}')
-    if chart:
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, ensure_ascii=False))
+        if chart:
+            _write_cache(path, data)
     return data
 
 
@@ -675,7 +753,8 @@ def collect(year, now, refresh=False, cache_dir=CACHE_DIR, winners=None, check_o
     if check_official and len(laps):
         try:
             report['fastest_mismatches'] = check_fastest_laps(laps, official_fastest_laps(year))
-        except DownloadError as error:
+        # A check only: an unreachable Jolpica, or an answer in an unexpected shape, skips it.
+        except (DownloadError, KeyError, IndexError, TypeError, ValueError) as error:
             report['fastest_mismatches'] = None
             report['notes'].append(f'official fastest-lap check skipped: {error}')
 

@@ -442,8 +442,10 @@ This project is for educational and portfolio purposes.
 
 ## Award data
 
-`collect_award_data.py` collects data for later predictions of the DHL Fastest Lap and DHL
-Fastest Pit Stop awards. It only gathers and checks data; no model uses it yet.
+`collect_award_data.py` collects data for predictions of the DHL Fastest Lap and DHL
+Fastest Pit Stop awards. It only gathers and checks data; `predict_pit_stop.py` (see
+[Award predictions: fastest pit stop](#award-predictions-fastest-pit-stop)) models the pit
+stops.
 
 ```bash
 ./.venv/bin/python collect_award_data.py [--year 2026] [--refresh]
@@ -452,15 +454,20 @@ Fastest Pit Stop awards. It only gathers and checks data; no model uses it yet.
 It writes three files to `results/awards/`:
 
 - `fastest_laps_2026.json`: each driver's best valid lap in every Grand Prix that started at
-  least 48 hours ago. Laps deleted by race control (track limits, double yellows) are
-  dropped. `IsFastest` marks the race's fastest lap, which the run checks against the
-  official one.
+  least 48 hours ago, and the laps they completed. `IsFastest` marks the race's fastest lap,
+  which the run checks against the official one.
 - `dhl_pit_stops_2026.json`: DHL's official top pit stops per race (usually 10, to 0.01 s),
   with lap, points, and whether the stop was marked irregular.
 - `weekend_sessions_2026.json`: one row per driver for every FP1–FP3, Sprint Qualifying
-  and Qualifying session that started at least 3 hours ago. Each row has the best lap and its
-  ratio to the session's best; practice rows also have the longest clean stint's laps,
-  compound, median lap and slope of lap time against tyre life.
+  and Qualifying session that started at least 3 hours ago. Each row has the best valid lap
+  and its ratio to the session's best; a driver without a valid lap has no row. Practice rows
+  also have the longest clean stint's laps, compound, median lap and slope of lap time against
+  tyre life.
+
+A lap is valid when it is timed in all three sectors, the sectors add up to the lap time
+(OpenF1 has a few corrupt laps that fail this), it is not a pit out-lap, and race control did
+not delete it (track limits, double yellows). A race's laps completed counts only timed laps:
+OpenF1 adds an untimed lap for the one a car stops on.
 
 Lap data comes from [OpenF1](https://openf1.org) (laps, stints, drivers and race-control
 messages), not FastF1: in November 2026 F1's static timing server, which FastF1 downloads
@@ -470,25 +477,31 @@ deletions from race-control messages itself. A message with a lap time is matche
 number it quotes, which is OpenF1's lap number in a race and one more than it in practice and
 qualifying; one that quotes neither time nor lap takes the lap the driver was on when the
 message came. A "(NEXT LAP PIT)" deletion lands on a pit lap and changes nothing, and "WILL BE
-REINSTATED" undoes a deletion. For long runs, a lap
-counts as clean when it is timed in all three sectors, is not a pit out-lap or in-lap, and
-neither overlaps a safety car, virtual safety car or red flag nor follows one. Each race's
-`IsFastest` lap is checked against the official fastest lap from
+REINSTATED" undoes a deletion. For long runs, a lap counts as clean when it is valid, is not
+a pit in-lap, does not start after a chequered flag, and neither overlaps a safety car,
+virtual safety car or red flag nor follows one. Clean laps slower than 115% of the driver's
+best valid lap are cool-down laps and are dropped; then, within each stint, so are laps slower
+than 107% of the stint's median (traffic). The long run is the stint with the most laps left,
+at least five. Each race's `IsFastest` lap is checked against the official fastest lap from
 [Jolpica](https://github.com/jolpica/jolpica-f1), the Ergast successor; if Jolpica is
-unreachable the check is skipped and reported. Requests are spaced one second apart and
-retried on HTTP 429, and OpenF1 answers are cached in `cache/openf1/`.
+unreachable or answers in an unexpected shape, the check is skipped and reported. Requests
+are spaced one second apart and retried on HTTP 429, server errors, timeouts and dropped
+connections. OpenF1 answers and DHL pit stops are cached in `cache/openf1/` and
+`cache/dhl/`. Cache files are written whole, and one that does not parse is downloaded again.
 
 The pit stops come from DHL's award feed at `inmotion.dhl`. The feed is undocumented and
 could change. Races are matched to DHL events by the hand-checked `DHL_EVENT_IDS` table,
-never by DHL's dates. `results/awards/dhl_pit_winners_2026.json` is kept by hand from
+never by DHL's dates. DHL's event list is downloaded on every run, since DHL adds events
+during the season. `results/awards/dhl_pit_winners_2026.json` is kept by hand from
 [formula1.com](https://www.formula1.com/en/results/2026/awards/fastest-pit-stops); the
 script only reads it, to check that the feed's fastest regular stop matches each winner.
 `--refresh` re-downloads the cached OpenF1 and DHL data. It never renews FastF1's cache.
 
 A download that fails, or keeps being rate limited, stops the run. So does every race or
 every session failing, or a race without race-control messages. In those cases nothing is
-written, and a rerun resumes from the cache. A session with bad data, or one OpenF1 does not
-list, is skipped and reported. The run also lists deletion messages that matched no lap.
+written, and a rerun resumes from the cache. A session with bad data, one OpenF1 does not
+list, or one where a car with laps is missing from OpenF1's driver list, is skipped and
+reported. The run also lists deletion messages that matched no lap.
 
 Leakage rule for the modelling step: race rows (fastest laps, DHL stops) are usable when
 their `RaceStartUtc` is before the target's `RaceStartUtc`. Weekend-session rows are usable
@@ -498,6 +511,79 @@ never loads a race or sprint as a weekend session.
 
 Regular drivers who give their FP1 car to a rookie have no FP1 row. DHL stops carry the team
 of that race, since drivers sometimes move teams mid-season.
+
+### Award predictions: fastest pit stop
+
+`predict_pit_stop.py` predicts each team's chance of the DHL Fastest Pit Stop in one Grand
+Prix, and the winning time with an 80% range.
+
+```bash
+./.venv/bin/python predict_pit_stop.py [--year 2026] [--event "São Paulo Grand Prix"] [--now ISO]
+./.venv/bin/python predict_pit_stop.py --score    # by hand, after the race
+```
+
+It reads `results/awards/dhl_pit_stops_2026.json` and FastF1's cached calendar (offline
+mode), so it downloads nothing. It writes `results/awards/pit_stop_prediction_<race date>.md`
+and a `.json` copy of the numbers. These go under `results/awards/`, not `results/`, because
+`score_predictions.py` reads every `results/*_prediction_*.md` as a podium prediction.
+`--score` compares the `.json` with the race's row in `dhl_pit_winners_2026.json`, which has
+to be added by hand first.
+
+**Censoring.** DHL lists only each race's top 10 stops. A team missing from a race is not
+dropped: it is known only to be slower than that race's slowest listed stop. A plain average
+of the listed times would flatter Haas and Cadillac, which are rarely listed.
+
+**Main model (`censored_normal`).** A team's best regular stop in a race is team strength plus
+a race offset plus normal noise. Listed teams add the normal density of their time; unlisted
+teams add the probability of being slower than the cut-off (a Tobit model). A best stop slower
+than 3.0 s counts only as "slower than 3.0 s": Monza's top 10 had bests up to 6.9 s, which a
+normal tail cannot describe. Races are weighted by recency (half-life 8 races), team strengths
+are pulled towards the field mean (prior SD 0.3 s), and the race offsets have a soft
+sum-to-zero penalty. The fit is maximum likelihood (L-BFGS-B). Twenty thousand simulated races,
+each with an offset drawn from the spread of fitted offsets, give each team's share of fastest
+stops and the median and 10th–90th percentile winning time.
+
+**Challenger (`catboost`).** A classifier on one row per (race, team), with the team and its
+history from strictly earlier races only: win share, recency-weighted win share, share of races
+in the top 10, median rank and median gap to the winner (unlisted counts as rank 11 and the
+cut-off gap), and races since its last win. Settings are fixed (depth 3, 300 iterations,
+`l2_leaf_reg` 10, learning rate 0.05, seed 0), and it writes no `catboost_info/`.
+
+**Leakage rules.** Training races are Grands Prix that started before the target, ordered by
+`RaceStartUtc`. Rows for the target or any later race are dropped even when the stops file
+already has them, and the script stops if the target's DHL event id reaches the training data.
+It also refuses to predict once the target has started; pass an earlier `--now` to reproduce a
+prediction. At least 4 earlier races with stops are needed. The stops must match the hand-kept
+winners file, or the run stops.
+
+**Validation.** Walk-forward over races 5–19 (15 folds): train on the races before each one and
+predict it. Baselines are `uniform`, `win_share` (season wins, add-one smoothing) and
+`recent_win_share` (the same with the 8-race half-life). The rule, fixed before running: the
+lower mean log loss of `censored_normal` and `catboost` leads if it also beats
+`recent_win_share`; otherwise the best baseline leads. Ties for the fastest stop sum the tied
+teams' probabilities in the log loss.
+
+Run of 2026-11-08 for the São Paulo Grand Prix (19 training races, 189 stops; 15 folds each):
+
+| Model | Log loss | Brier | Top-1 | Winner rank |
+|---|---:|---:|---:|---:|
+| uniform | 2.398 | 0.909 | 9.1% | 6.00 |
+| win_share | 2.328 | 0.903 | 7.8% | 4.53 |
+| recent_win_share | 2.297 | 0.896 | 20.0% | 4.27 |
+| **censored_normal** | 1.937 | 0.845 | 26.7% | 3.53 |
+| catboost | 2.741 | 1.070 | 6.7% | 4.23 |
+
+| Winning time | MAE | In 80% range |
+|---|---:|---:|
+| censored_normal | 0.094 s | 93.3% |
+| median of earlier winning times | 0.095 s | 60.0% |
+
+`censored_normal` leads. CatBoost does worse than uniform: at most 198 training rows (18 races ×
+11 teams) with 18 winners are too few for it. The time range is too wide (93% coverage for a nominal 80%), and
+its low end falls below every 2026 winning time, because the normal noise is symmetric while
+stop times have a hard floor. With 15 folds every number is noisy. The output also shows a
+half-life sensitivity table (4, 8, no decay) for information only; the half-life is never
+chosen from it.
 
 ## Local live dashboard
 
