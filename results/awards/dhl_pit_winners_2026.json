@@ -1,0 +1,21 @@
+[
+  {"EventName": "Australian Grand Prix", "Team": "Mercedes", "TimeSeconds": 2.17, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Chinese Grand Prix", "Team": "Ferrari", "TimeSeconds": 2.29, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Japanese Grand Prix", "Team": "Ferrari", "TimeSeconds": 2.0, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Miami Grand Prix", "Team": "Racing Bulls", "TimeSeconds": 2.08, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Canadian Grand Prix", "Team": "Racing Bulls", "TimeSeconds": 2.2, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Monaco Grand Prix", "Team": "Mercedes", "TimeSeconds": 2.17, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Barcelona Grand Prix", "Team": "McLaren", "TimeSeconds": 2.13, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Austrian Grand Prix", "Team": "Racing Bulls", "TimeSeconds": 2.03, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "British Grand Prix", "Team": "Mercedes", "TimeSeconds": 2.18, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Belgian Grand Prix", "Team": "Ferrari", "TimeSeconds": 2.3, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Hungarian Grand Prix", "Team": "Racing Bulls", "TimeSeconds": 1.99, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Dutch Grand Prix", "Team": "Audi", "TimeSeconds": 2.3, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Italian Grand Prix", "Team": "Audi", "TimeSeconds": 2.44, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Spanish Grand Prix", "Team": "Mercedes", "TimeSeconds": 2.14, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Azerbaijan Grand Prix", "Team": "Mercedes", "TimeSeconds": 2.33, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Bahrain Grand Prix", "Team": "Red Bull Racing", "TimeSeconds": 2.09, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Singapore Grand Prix", "Team": "Red Bull Racing", "TimeSeconds": 2.2, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "United States Grand Prix", "Team": "McLaren", "TimeSeconds": 2.11, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "Mexico City Grand Prix", "Team": "Williams", "TimeSeconds": 2.11, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"}
+]

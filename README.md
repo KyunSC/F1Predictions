@@ -440,6 +440,65 @@ pace comparison reproducing the Ridge validation folds.
 [FastF1](https://github.com/theOehrly/Fast-F1) provides official F1 timing data.
 This project is for educational and portfolio purposes.
 
+## Award data
+
+`collect_award_data.py` collects data for later predictions of the DHL Fastest Lap and DHL
+Fastest Pit Stop awards. It only gathers and checks data; no model uses it yet.
+
+```bash
+./.venv/bin/python collect_award_data.py [--year 2026] [--refresh]
+```
+
+It writes three files to `results/awards/`:
+
+- `fastest_laps_2026.json`: each driver's best valid lap in every Grand Prix that started at
+  least 48 hours ago. Laps deleted by race control (track limits, double yellows) are
+  dropped. `IsFastest` marks the race's fastest lap, which the run checks against the
+  official one.
+- `dhl_pit_stops_2026.json`: DHL's official top pit stops per race (usually 10, to 0.01 s),
+  with lap, points, and whether the stop was marked irregular.
+- `weekend_sessions_2026.json`: one row per driver for every FP1–FP3, Sprint Qualifying
+  and Qualifying session that started at least 3 hours ago. Each row has the best lap and its
+  ratio to the session's best; practice rows also have the longest clean stint's laps,
+  compound, median lap and slope of lap time against tyre life.
+
+Lap data comes from [OpenF1](https://openf1.org) (laps, stints, drivers and race-control
+messages), not FastF1: in November 2026 F1's static timing server, which FastF1 downloads
+from, refused requests with HTTP 401. FastF1 still supplies the calendar. The script reads
+deletions from race-control messages itself. A message with a lap time is matched on driver
+(car number or three-letter code) and time. A "LAP DELETED" message is matched on the lap
+number it quotes, which is OpenF1's lap number in a race and one more than it in practice and
+qualifying; one that quotes neither time nor lap takes the lap the driver was on when the
+message came. A "(NEXT LAP PIT)" deletion lands on a pit lap and changes nothing, and "WILL BE
+REINSTATED" undoes a deletion. For long runs, a lap
+counts as clean when it is timed in all three sectors, is not a pit out-lap or in-lap, and
+neither overlaps a safety car, virtual safety car or red flag nor follows one. Each race's
+`IsFastest` lap is checked against the official fastest lap from
+[Jolpica](https://github.com/jolpica/jolpica-f1), the Ergast successor; if Jolpica is
+unreachable the check is skipped and reported. Requests are spaced one second apart and
+retried on HTTP 429, and OpenF1 answers are cached in `cache/openf1/`.
+
+The pit stops come from DHL's award feed at `inmotion.dhl`. The feed is undocumented and
+could change. Races are matched to DHL events by the hand-checked `DHL_EVENT_IDS` table,
+never by DHL's dates. `results/awards/dhl_pit_winners_2026.json` is kept by hand from
+[formula1.com](https://www.formula1.com/en/results/2026/awards/fastest-pit-stops); the
+script only reads it, to check that the feed's fastest regular stop matches each winner.
+`--refresh` re-downloads the cached OpenF1 and DHL data. It never renews FastF1's cache.
+
+A download that fails, or keeps being rate limited, stops the run. So does every race or
+every session failing, or a race without race-control messages. In those cases nothing is
+written, and a rerun resumes from the cache. A session with bad data, or one OpenF1 does not
+list, is skipped and reported. The run also lists deletion messages that matched no lap.
+
+Leakage rule for the modelling step: race rows (fastest laps, DHL stops) are usable when
+their `RaceStartUtc` is before the target's `RaceStartUtc`. Weekend-session rows are usable
+when their `SessionStartUtc` is before the target's `RaceStartUtc`. That lets in the target's
+own practice and qualifying, but not Saturday Qualifying for a sprint target. The script
+never loads a race or sprint as a weekend session.
+
+Regular drivers who give their FP1 car to a rookie have no FP1 row. DHL stops carry the team
+of that race, since drivers sometimes move teams mid-season.
+
 ## Local live dashboard
 
 A separate Next.js (React/TypeScript) dashboard displays official timing alongside a fixed
