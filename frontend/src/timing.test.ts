@@ -1,8 +1,28 @@
 import {expect,it} from 'vitest'
-import {fastestLap,paceDelta,predictionScore,tabTitle} from './timing'
+import {clock,fastestLap,paceDelta,predictionScore,replayName,tabTitle,trackCondition} from './timing'
 import type {Driver,Prediction,Snapshot} from './types'
 const driver=(number:string,code:string,extra:Partial<Driver>={}):Driver=>({number,code,name:code,team:'',color:'',...extra})
 const prediction=(racing_number:string,pace_rank:number):Prediction=>({racing_number,driver:racing_number,name:racing_number,pace_rank,predicted_pace_ratio:1,missing_features:{}})
+it('words the track status and grades its severity',()=>{
+ expect(trackCondition('1','AllClear')).toEqual({label:'All clear',level:'clear'})
+ expect(trackCondition('2','Yellow').level).toBe('caution')
+ expect(trackCondition('4','SCDeployed')).toEqual({label:'Safety car',level:'caution'})
+ expect(trackCondition('5','Red')).toEqual({label:'Red flag',level:'stopped'})
+ expect(trackCondition('6','VSCDeployed').label).toBe('Virtual safety car')
+ expect(trackCondition('9','SomethingNew')).toEqual({label:'Something New',level:'unknown'})
+ expect(trackCondition()).toEqual({label:'Track status unavailable',level:'unknown'})
+})
+it('formats replay time as a clock',()=>{
+ expect(clock(0)).toBe('0:00')
+ expect(clock(59.9)).toBe('0:59')
+ expect(clock(3429)).toBe('57:09')
+ expect(clock(9637)).toBe('2:40:37')
+ expect(clock(-1)).toBe('0:00')
+})
+it('drops the recording filename from the replay name',()=>{
+ expect(replayName('Reconstructed archive replay · archive-2026-race-11388.jsonl')).toBe('Reconstructed archive replay')
+ expect(replayName('Demo replay')).toBe('Demo replay')
+})
 it('finds the overall fastest best lap',()=>{
  expect(fastestLap([driver('1','VER',{best_lap:'1:36.900'}),driver('63','RUS',{best_lap:'1:36.815'}),driver('16','LEC',{best_lap:'98.1'})])).toBe('63')
  expect(fastestLap([driver('1','VER',{best_lap:'1:36.815'}),driver('63','RUS',{best_lap:'1:36.815'})])).toBe('1')

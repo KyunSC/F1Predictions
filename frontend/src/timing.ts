@@ -26,6 +26,18 @@ export function predictionScore(predictions:Prediction[],drivers:Driver[]){
  return {spearman:1-6*squares/(n*(n*n-1)),podium,winner:predicted[0]===actual[0],drivers:n}
 }
 const TRACK:Record<string,string>={'2':'Yellow','4':'SC','5':'Red flag','6':'VSC','7':'VSC ending'}
+const CONDITIONS:Record<string,{label:string;level:string}>={'1':{label:'All clear',level:'clear'},'2':{label:'Yellow flag',level:'caution'},'4':{label:'Safety car',level:'caution'},'5':{label:'Red flag',level:'stopped'},'6':{label:'Virtual safety car',level:'caution'},'7':{label:'VSC ending',level:'caution'}}
+// Readable track status and its severity; the feed's Message is a raw enum such as AllClear.
+export function trackCondition(status?:string,message?:string){
+ return CONDITIONS[String(status)]||{label:message?.replace(/([a-z])([A-Z])/g,'$1 $2')||'Track status unavailable',level:'unknown'}
+}
+// Whole seconds as m:ss, or h:mm:ss from the first hour on.
+export function clock(seconds:number){
+ const total=Math.max(0,Math.floor(seconds)),hours=Math.floor(total/3600),minutes=Math.floor(total/60)%60,rest=String(total%60).padStart(2,'0')
+ return hours?`${hours}:${String(minutes).padStart(2,'0')}:${rest}`:`${minutes}:${rest}`
+}
+// The replay's kind without its recording filename, which the page title already names as a race.
+export const replayName=(label:string)=>label.split(' · ')[0]
 export function tabTitle(data:Snapshot|null){
  if(!data)return 'Pitwall · Local F1 timing'
  const {CurrentLap:lap,TotalLaps:total}=data.laps,leader=data.drivers.find(d=>d.position==='1')

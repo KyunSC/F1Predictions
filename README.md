@@ -607,6 +607,14 @@ right to switch to a replay without restarting (`POST /api/mode`). Each
 switch rebuilds the timing state, so replay position and live buffers start fresh,
 and all open tabs follow it. No root-level `npm install` is needed; `npm run dev`
 uses the same launcher as `./start.sh`.
+
+Browse ten alternative dashboard interfaces at <http://127.0.0.1:5173/designs>.
+Each gallery card opens a full dashboard at `/designs/01` through `/designs/10`,
+with Previous/Next navigation and a link back to the original interface. All
+designs use the same timing connection, replay controls and fixed predictions.
+Gallery thumbnails contain illustrative data; full views show the backend's
+current session. The original dashboard remains at `/`.
+
 Historical opens on the most recent archived Grand Prix race (see
 [Recordings and controls](#recordings-and-controls)); **Change session** picks any
 other archived session. Existing `F1_RECORDING` and

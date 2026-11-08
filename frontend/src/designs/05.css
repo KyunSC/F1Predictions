@@ -1,0 +1,101 @@
+.design-05 {
+  color: #f2edff;
+  font-family: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  background: radial-gradient(ellipse at 85% 4%, #47256180, transparent 35%), radial-gradient(ellipse at 0% 45%, #251e5580, transparent 45%), #100e1c;
+  min-height: 100vh;
+}
+.design-05 main { max-width: 1540px; padding: 0 42px; }
+.design-05 header { height: 94px; border-color: #c3a2ff25; }
+.design-05 .brand { font-size: 28px; letter-spacing: -1px; }
+.design-05 .brand > span:first-child { color: #d3a4ff; }
+.design-05 .local { color: #b7a5ca; letter-spacing: 3px; }
+.design-05 .badge { border-radius: 30px; background: #221c34; }
+.design-05 .header-actions { flex-wrap: wrap; }
+.design-05 .hero { padding: 46px 0 32px; }
+.design-05 .eyebrow { color: #d3abff; letter-spacing: 4px; font-size: 10px; }
+.design-05 h1 { font-family: 'Avenir Next', Avenir, sans-serif; font-size: clamp(32px, 4.5vw, 65px); font-weight: 500; letter-spacing: -2.5px; margin: 15px 0; }
+.design-05 .session-meta { color: #c1b3d5; }
+.design-05 .session-meta b { color: #f5efff; }
+.design-05 .session-meta small { color: #b9a6d0; }
+.design-05 button, .design-05 select { background: #302342; border-color: #72568c; border-radius: 9px; color: #f7efff; }
+.design-05 button:hover, .design-05 select:hover { background: #48315f; }
+.design-05 button:focus-visible, .design-05 select:focus-visible, .design-05 a:focus-visible { outline: 2px solid #f0baff; outline-offset: 4px; }
+.design-05 .mode-switch { border-color: #775390; border-radius: 30px; padding: 3px; }
+.design-05 .mode-switch button { border-radius: 24px; }
+.design-05 .mode-switch button + button { border-left: 0; }
+.design-05 .mode-switch button[aria-pressed=true], .design-05 .picker .primary { color: #1c122d; background: #d6afff; border-color: #d6afff; }
+.design-05 .replay { padding: 22px 24px 26px; border-color: #af7fe13d; border-radius: 18px; background: linear-gradient(110deg, #38234caa, #251e38aa); box-shadow: 0 16px 40px #0002; }
+.design-05 .replay strong { font-size: 14px; font-weight: 500; }
+.design-05 .replay p, .design-05 label { color: #c1afd3; }
+.design-05 .keys { color: #ae99c4; }
+.design-05 progress::-webkit-progress-bar { background: #342341; }
+.design-05 progress::-webkit-progress-value { background: linear-gradient(90deg, #8b61ef, #e8b9f9); }
+.design-05 .conditions { padding: 12px 0; min-height: 78px; color: #baaccb; }
+.design-05 .conditions b { color: #eee5ff; }
+.design-05 .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(290px, .85fr); gap: 24px; }
+.design-05 .main-column, .design-05 aside { display: contents; }
+.design-05 .panel { background: linear-gradient(130deg, #292035de, #1b1728e8); border: 1px solid #b897da33; border-radius: 20px; box-shadow: 0 14px 40px #03010930; min-width: 0; }
+.design-05 .panel-heading { border-color: #b897da26; padding: 22px 24px; }
+.design-05 h2 { font-weight: 500; letter-spacing: .3px; font-size: 16px; }
+.design-05 .panel-heading > span { color: #bfa4d6; }
+.design-05 .track-map { grid-column: 1 / -1; grid-row: 1; background: radial-gradient(ellipse at center, #49306b66, transparent 65%), linear-gradient(140deg, #281f3b, #171321); }
+.design-05 .track-map svg { height: 420px; padding: 22px; }
+.design-05 .track-map .panel-heading { background: #241b3680; }
+.design-05 .timing { grid-column: 1 / 3; grid-row: 2 / 4; }
+.design-05 .predictions { grid-column: 3; grid-row: 2; }
+.design-05 .standings { grid-column: 3; grid-row: 3; }
+.design-05 .race-control { grid-column: 1 / -1; grid-row: 4; max-height: 340px; }
+.design-05 th { color: #c5afd9; background: #221b31; padding: 17px 12px; }
+.design-05 td { border-color: #b897da1d; padding: 20px 12px; }
+.design-05 .position { color: #d9bdf9; font-size: 19px; }
+.design-05 .driver { min-width: 120px; }
+.design-05 .driver small { color: #b2a0c3; }
+.design-05 .driver button { background: #342640; border-color: transparent; border-radius: 5px; }
+.design-05 .best { color: #c4b7d7; }
+.design-05 .fastest { background: #8545c6; box-shadow: 0 0 15px #bf62e733; }
+.design-05 .selected-driver { background: #7449a344; }
+.design-05 .rejoin-neighbour { background: #49355b55; }
+.design-05 .table-foot { gap: 12px; flex-wrap: wrap; line-height: 1.6; }
+.design-05 .table-foot, .design-05 .panel-note { color: #b3a2c5; border-color: #b897da26; }
+.design-05 .description { color: #c0b0d0; line-height: 1.8; }
+.design-05 .empty { color: #b6a3c8; }
+.design-05 .prediction-empty { border-color: #8a69a5; border-radius: 12px; background: #33244050; }
+.design-05 .prediction-empty h3 { color: #eee1fc; }
+.design-05 .prediction-row, .design-05 .standing-row { border-color: #b897da20; padding-top: 14px; padding-bottom: 14px; }
+.design-05 .prediction-row > b { color: #dab8f4; }
+.design-05 .prediction-row small, .design-05 .standing-driver small { color: #b9a8ca; }
+.design-05 .scorecard { background: #382546; border-color: #785496; border-radius: 12px; }
+.design-05 .scorecard p, .design-05 .scorecard dt { color: #cfb9df; }
+.design-05 .race-control article { border-color: #b897da20; padding: 18px 24px; }
+.design-05 .race-control time { color: #cbabdf; }
+.design-05 .race-control p { color: #ddd0ea; }
+.design-05 .race-control article.level-routine p { color: #b9a8cc; }
+.design-05 .filter[aria-pressed=true] { background: #69428c; border-color: #c291eb; }
+.design-05 .picker { background: #292037; border-color: #76528e; border-radius: 16px; }
+.design-05 footer { color: #aa95bd; padding: 36px 0; line-height: 1.8; }
+@media (max-width: 1100px) {
+  .design-05 main { padding: 0 26px; }
+  .design-05 .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .design-05 .timing { grid-column: 1 / -1; grid-row: 2; }
+  .design-05 .predictions { grid-column: 1; grid-row: 3; }
+  .design-05 .standings { grid-column: 2; grid-row: 3; }
+  .design-05 .replay { flex-wrap: wrap; }
+}
+@media (max-width: 650px) {
+  .design-05 main { padding: 0 16px; }
+  .design-05 header { height: auto; min-height: 102px; gap: 16px; padding: 18px 0; flex-wrap: wrap; }
+  .design-05 .hero { padding: 30px 0; }
+  .design-05 h1 { letter-spacing: -1.3px; }
+  .design-05 .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .design-05 .track-map { grid-column: 1; }
+  .design-05 .track-map svg { height: 310px; padding: 10px; }
+  .design-05 .predictions { grid-column: 1; grid-row: 3; }
+  .design-05 .standings { grid-column: 1; grid-row: 4; }
+  .design-05 .race-control { grid-column: 1; grid-row: 5; }
+  .design-05 .panel { border-radius: 14px; }
+  .design-05 .panel-heading { padding: 18px; gap: 10px; }
+  .design-05 .replay { padding: 20px 16px 25px; }
+  .design-05 .controls { gap: 8px; }
+  .design-05 .conditions { gap: 15px; }
+  .design-05 .age { line-height: 1.8; }
+}

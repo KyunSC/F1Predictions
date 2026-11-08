@@ -1,0 +1,129 @@
+.design-10 {
+  background: #f8f8f5;
+  color: #111;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.design-10 main { max-width: 1760px; padding: 0 40px; }
+.design-10 header { height: 98px; border-bottom: 6px solid #111; gap: 24px; }
+.design-10 .brand { font-size: 32px; font-style: normal; font-weight: 900; letter-spacing: -2px; }
+.design-10 .brand > span:first-child { color: #111; }
+.design-10 .local { color: #555; letter-spacing: 1px; font-weight: 700; }
+.design-10 .badge { border: 1px solid #111; border-radius: 0; color: #111; font-weight: 700; }
+.design-10 .badge.warning { background: #fff1cc; color: #684600; }
+.design-10 .hero { padding: 36px 0 26px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; }
+.design-10 .eyebrow { color: #111; letter-spacing: 3px; font-size: 11px; grid-column: 1 / -1; }
+.design-10 h1 { font-family: Arial, Helvetica, sans-serif; font-size: clamp(44px, 6.6vw, 106px); line-height: .94; letter-spacing: -.065em; text-transform: uppercase; font-weight: 900; margin: 0; max-width: 1100px; overflow-wrap: anywhere; }
+.design-10 .session-meta { font-size: 11px; line-height: 1.9; color: #444; max-width: 230px; padding-left: 20px; border-left: 3px solid #111; }
+.design-10 .session-meta b { color: #111; display: block; font-size: 21px; }
+.design-10 .session-meta small { color: #555; }
+.design-10 .session-meta span { margin: 0 5px; color: #777; }
+.design-10 .replay { background: #111; color: #fff; border: 0; border-radius: 0; padding: 22px 24px 28px; }
+.design-10 .replay strong { font-size: 16px; }
+.design-10 .replay p { color: #c4c4c4; }
+.design-10 .replay-icon { color: #fff; }
+.design-10 button, .design-10 select { border: 1px solid #111; border-radius: 0; background: #fff; color: #111; font-weight: 700; }
+.design-10 button:hover, .design-10 select:hover { background: #ddd; color: #111; }
+.design-10 button:focus-visible, .design-10 select:focus-visible, .design-10 a:focus-visible, .design-10 summary:focus-visible { outline: 3px solid #005fcc; outline-offset: 3px; }
+.design-10 .replay button, .design-10 .replay select { border-color: #888; }
+.design-10 label { color: #555; }
+.design-10 .replay label { color: #ddd; }
+.design-10 .keys { color: #bbb; }
+.design-10 kbd { color: #fff; border-color: #888; border-radius: 0; }
+.design-10 progress { accent-color: #fff; }
+.design-10 progress::-webkit-progress-bar { background: #555; }
+.design-10 progress::-webkit-progress-value { background: #fff; }
+.design-10 progress::-moz-progress-bar { background: #fff; }
+.design-10 .scrub:focus-visible + progress { outline-color: #005fcc; }
+.design-10 .mode-switch { border-color: #111; border-radius: 0; }
+.design-10 .mode-switch button + button { border-color: #111; }
+.design-10 .mode-switch button[aria-pressed=true] { background: #111; color: #fff; }
+.design-10 .conditions { color: #555; min-height: 66px; border-bottom: 3px solid #111; margin-bottom: 26px; font-size: 11px; }
+.design-10 .conditions > span:first-child, .design-10 .conditions b { color: #111; }
+.design-10 .layout { grid-template-columns: minmax(0, 1fr) 330px; gap: 30px; }
+.design-10 .main-column { gap: 30px; }
+.design-10 .timing { order: -1; }
+.design-10 .panel { background: #fff; border: 1px solid #111; border-radius: 0; }
+.design-10 .panel-heading { border-bottom: 3px solid #111; padding: 20px; align-items: baseline; gap: 12px; }
+.design-10 h2 { font-size: 24px; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; }
+.design-10 .panel-heading > span { color: #444; font-weight: 700; flex-shrink: 0; }
+.design-10 .timing .panel-heading { background: #111; color: #fff; }
+.design-10 .timing .panel-heading > span { color: #ddd; }
+.design-10 th { background: #e9e9e5; color: #333; font-size: 10px; font-weight: 700; padding: 16px 10px; }
+.design-10 td { padding: 18px 10px; border-color: #ccc; color: #111; font-size: 13px; }
+.design-10 .position { font-size: 29px; letter-spacing: -2px; font-weight: 900; }
+.design-10 .driver { min-width: 116px; border-left-width: 5px; }
+.design-10 .driver button { border: 0; font-size: 20px; letter-spacing: -1px; padding: 2px 0; background: transparent; }
+.design-10 .driver button:focus-visible { outline: 3px solid #005fcc; }
+.design-10 .driver small { color: #555; }
+.design-10 .selected-driver { background: #deded8; }
+.design-10 .rejoin-neighbour { background: #efefeb; }
+.design-10 .rejoin-neighbour td:first-child { box-shadow: inset 4px 0 #111; }
+.design-10 .best { color: #333; }
+.design-10 .fastest { border-radius: 0; }
+.design-10 .tyre { color: #333; border-color: #333; }
+.design-10 .tyre.soft { color: #b02222; border-color: #b02222; }
+.design-10 .tyre.medium { color: #846000; border-color: #846000; }
+.design-10 .tyre.intermediate { color: #087a3c; border-color: #087a3c; }
+.design-10 .tyre.wet { color: #0059b4; border-color: #0059b4; }
+.design-10 .table-foot { border-color: #111; color: #555; gap: 16px; flex-wrap: wrap; }
+.design-10 aside { gap: 30px; }
+.design-10 aside h2 { font-size: 20px; }
+.design-10 .fixed { color: #111 !important; border-color: #111; border-radius: 0; }
+.design-10 .description, .design-10 .empty { color: #555; font-size: 12px; }
+.design-10 .prediction-empty { border-color: #999; border-radius: 0; }
+.design-10 .prediction-empty > span, .design-10 .prediction-empty h3 { color: #111; }
+.design-10 .prediction-row, .design-10 .standing-row { border-color: #ccc; gap: 12px; }
+.design-10 .prediction-row > b { font-size: 23px; }
+.design-10 .prediction-row small, .design-10 .standing-driver small { color: #555; }
+.design-10 .standing-row > b { color: #111; }
+.design-10 .movement.up, .design-10 .standing-row code small { color: #08763d; }
+.design-10 .movement.down { color: #b52727; }
+.design-10 .scorecard { background: #efefeb; border-color: #111; border-radius: 0; }
+.design-10 .scorecard p, .design-10 .scorecard dt { color: #555; }
+.design-10 .panel-note { border-color: #111; color: #555; }
+.design-10 .pit-note { color: #333; }
+.design-10 .track-map svg { height: 300px; background: #171717; }
+.design-10 .race-control article { border-bottom-color: #ccc; }
+.design-10 .race-control time { color: #555; }
+.design-10 .race-control p { color: #222; }
+.design-10 .race-control article.level-routine p { color: #555; }
+.design-10 .race-control article.level-major { background: #fff0ed; border-left-color: #ba2424; }
+.design-10 .race-control article.level-major p { color: #881818; }
+.design-10 .race-control article.level-minor { border-left-color: #956900; background: #fff8e5; }
+.design-10 .filter[aria-pressed=true] { background: #111; border-color: #111; color: #fff; }
+.design-10 .notice { border-radius: 0; background: #fff1cc; color: #684600; border-color: #a68025; }
+.design-10 .picker { background: #e9e9e5; border-color: #111; border-radius: 0; }
+.design-10 .picker .primary { background: #111; color: #fff; border-color: #111; }
+.design-10 .picker-actions [role=status] { color: #555; }
+.design-10 footer { color: #444; border-top: 6px solid #111; margin-top: 32px; padding: 22px 0 32px; font-weight: 700; }
+@media (max-width: 1200px) {
+  .design-10 main { padding: 0 24px; }
+  .design-10 .layout { grid-template-columns: 1fr; }
+  .design-10 aside { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .design-10 aside .panel-heading { flex-wrap: wrap; }
+  .design-10 .hero { grid-template-columns: 1fr; }
+  .design-10 .session-meta { max-width: none; border: 0; padding: 0; }
+  .design-10 .session-meta b { display: inline; }
+}
+@media (max-width: 850px) {
+  .design-10 aside { grid-template-columns: 1fr; }
+  .design-10 header { height: auto; min-height: 100px; flex-wrap: wrap; padding: 20px 0; gap: 18px; }
+  .design-10 .header-actions { flex-wrap: wrap; }
+  .design-10 .replay { flex-wrap: wrap; }
+  .design-10 .controls { flex-wrap: wrap; }
+}
+@media (max-width: 650px) {
+  .design-10 main { padding: 0 14px; }
+  .design-10 .hero { padding: 28px 0; }
+  .design-10 h1 { font-size: clamp(40px, 10vw, 65px); }
+  .design-10 .conditions { gap: 12px; margin-bottom: 18px; }
+  .design-10 .layout, .design-10 .main-column, .design-10 aside { gap: 20px; }
+  .design-10 .replay { padding: 18px 16px 25px; }
+  .design-10 .panel-heading { padding: 18px 14px; }
+  .design-10 .timing h2 { font-size: 23px; }
+  .design-10 .track-map svg { height: 330px; }
+  .design-10 .table-foot { gap: 9px; }
+  .design-10 td { padding: 15px 10px; }
+  .design-10 footer { line-height: 1.8; }
+}
