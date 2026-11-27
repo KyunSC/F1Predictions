@@ -273,7 +273,8 @@ class DashboardTests(unittest.TestCase):
             Q1=pd.to_timedelta([90], unit='s'), Q2=pd.to_timedelta([89], unit='s'),
             Q3=pd.to_timedelta([88], unit='s')))
         session = SimpleNamespace(results=results, load=Mock())
-        with patch.object(NS['fastf1'], 'get_session', return_value=session) as get:
+        with patch.dict(NS, DATA_SOURCE='fastf1'), \
+                patch.object(NS['fastf1'], 'get_session', return_value=session) as get:
             frame = NS['build_race_frame'](2026, 16, include_target=False)
         get.assert_called_once_with(2026, 16, 'Q')
         self.assertEqual(frame.DriverNumber.tolist(), ['44'])

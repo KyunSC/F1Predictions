@@ -1,5 +1,7 @@
 """Offline regression checks for notebook forecasting boundaries."""
 import ast
+import contextlib
+import io
 import json
 import unittest
 import warnings
@@ -34,8 +36,10 @@ from statsmodels.miscmodels.ordinal_model import OrderedModel
 from statsmodels.regression.mixed_linear_model import MixedLM
 from statsmodels.tools.sm_exceptions import ConvergenceWarning as SMConvergenceWarning, HessianInversionWarning
 
+import collect_award_data as award
+
 NB = json.loads((Path(__file__).resolve().parents[1] / 'f1_race_prediction.ipynb').read_text())
-NS = dict(fastf1=fastf1, np=np, pd=pd, warnings=warnings, trueskill=trueskill, SimpleImputer=SimpleImputer,
+NS = dict(fastf1=fastf1, award=award, np=np, pd=pd, warnings=warnings, trueskill=trueskill, SimpleImputer=SimpleImputer,
           Ridge=Ridge, make_pipeline=make_pipeline, StandardScaler=StandardScaler, CatBoostRanker=CatBoostRanker,
           Pool=Pool, mean_absolute_error=mean_absolute_error, LogisticRegression=LogisticRegression,
           HistGradientBoostingClassifier=HistGradientBoostingClassifier, CatBoostClassifier=CatBoostClassifier,
@@ -92,6 +96,10 @@ def quali_results():
     return pd.DataFrame(dict(Abbreviation=['AAA', 'BBB'], DriverNumber=['1', '2'], FirstName=['A', 'B'],
         LastName=['One', 'Two'], TeamName=['X', 'Y'], Position=[1., 2.],
         Q1=pd.to_timedelta([90., 90.5], unit='s'), Q2=pd.to_timedelta([None, None]), Q3=pd.to_timedelta([None, None])))
+
+
+# The tests that mock a FastF1 session read it through the FastF1 loaders.
+fastf1_source = patch.dict(NS, DATA_SOURCE='fastf1')
 
 
 class PredictionTests(unittest.TestCase):
@@ -159,6 +167,36 @@ class PredictionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 resolve(2026, 'Singapore Grand Prix', 'sprint')  # wrong venue
 
+    def test_sao_paulo_target_schedule(self):
+        self.assertEqual(NS['TARGET_RACE'], (2026, 'São Paulo Grand Prix'))
+        self.assertEqual(NS['TARGET_KIND'], 'race')
+        self.assertIn((*NS['TARGET_RACE'], NS['TARGET_KIND']), NS['EXPECTED_VENUES'])
+        rows = []
+        # São Paulo sorts after Las Vegas by name and runs before it.
+        for i, (name, date, loc) in enumerate([('United States Grand Prix', '2026-10-25 20:00', 'Austin'),
+                ('Mexico City Grand Prix', '2026-11-01 20:00', 'Mexico City'),
+                ('São Paulo Grand Prix', '2026-11-08 17:00', 'São Paulo'),
+                ('Las Vegas Grand Prix', '2026-11-22 04:00', 'Las Vegas')]):
+            row = dict(EventName=name, Location=loc, RoundNumber=18 + i)
+            for j in range(1, 6):
+                row[f'Session{j}'] = 'Race' if j == 5 else 'Practice'
+            row['Session5DateUtc'] = date
+            rows.append(row)
+        schedule = pd.DataFrame(rows)
+        with patch.object(fastf1, 'get_event_schedule', return_value=schedule):
+            target, earlier = NS['resolve_schedule'](2026, 'São Paulo Grand Prix')
+            self.assertEqual(target['RaceStartUtc'], pd.Timestamp('2026-11-08 17:00', tz='UTC'))
+            self.assertEqual(earlier.EventName.tolist(), ['United States Grand Prix', 'Mexico City Grand Prix'])
+            self.assertTrue((earlier.RaceStartUtc < target['RaceStartUtc']).all())
+            schedule.loc[2, 'Session5DateUtc'] = '2026-11-15 17:00'    # wrong date
+            with self.assertRaises(ValueError):
+                NS['resolve_schedule'](2026, 'São Paulo Grand Prix')
+            schedule.loc[2, 'Session5DateUtc'] = '2026-11-08 17:00'
+            schedule.loc[2, 'Location'] = 'Rio de Janeiro'             # wrong venue
+            with self.assertRaises(ValueError):
+                NS['resolve_schedule'](2026, 'São Paulo Grand Prix')
+
+    @fastf1_source
     def test_sprint_target_loads_only_sprint_qualifying(self):
         session = SimpleNamespace(results=quali_results(), load=lambda **kwargs: None)
         with patch.object(fastf1, 'get_session', return_value=session) as load:
@@ -168,6 +206,7 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(frame.Kind.unique().tolist(), ['sprint'])
         self.assertTrue(frame.PaceRatio.isna().all())
 
+    @fastf1_source
     def test_sprint_training_session_loads_sq_and_s(self):
         laps = pd.DataFrame(dict(Driver=['AAA'] * 3 + ['BBB'] * 3,
             LapTime=pd.to_timedelta([100., 100.5, 140., 101., 101.5, 102.], unit='s'),
@@ -260,6 +299,7 @@ class PredictionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             NS['add_venue_history'](frame, history.assign(Season=[2024, 2024, 2025, 2025, 2025, 2026]))
 
+    @fastf1_source
     def test_missing_qualifying_keeps_entrant_and_target_loads_only_q(self):
         class Session:
             results = pd.DataFrame(dict(Abbreviation=['AAA', 'BBB'], FirstName=['A', 'B'],
@@ -583,6 +623,7 @@ class ModelComparisonTests(unittest.TestCase):
         bare = NS['race_conditions'](pd.DataFrame(rows)[['Driver', 'LapTime', 'PitInTime', 'PitOutTime']])
         self.assertTrue(all(np.isnan(v) for v in bare.values()))
 
+    @fastf1_source
     def test_target_frame_has_no_race_conditions(self):
         session = SimpleNamespace(results=quali_results(), load=lambda **kwargs: None)
         with patch.object(fastf1, 'get_session', return_value=session):
@@ -749,6 +790,318 @@ class ModelComparisonTests(unittest.TestCase):
         self.assertAlmostEqual(summary.loc['Ridge', 'Pace MAE'], mean_absolute_error(walk.Actual, walk.Predicted))
         self.assertEqual(sorted(boot.Method.unique()), ['Kalman form only', 'Mean of models'])
         self.assertTrue(NS['validate_pace_models'](pace_frame(races=4)).empty)
+
+class FakeOpenF1:
+    """An offline calendar and OpenF1 answers for it.
+
+    Event names are in reverse alphabetical order of their dates, so ordering by name instead
+    of by start time would show. Round 2 is a sprint weekend. Session keys encode the season,
+    the round and the session. `calls` records every (endpoint, session key) fetched.
+    """
+    EVENTS = [('Zulu Grand Prix', 'Zulu', False), ('Yankee Grand Prix', 'Yankee', True),
+              ('X-ray Grand Prix', 'X-ray', False), ('Whiskey Grand Prix', 'Whiskey', False),
+              ('Victor Grand Prix', 'Victor', False), ('Uniform Grand Prix', 'Uniform', False),
+              ('Tango Grand Prix', 'Tango', False)]
+    CODES = {'Qualifying': 'Q', 'Sprint Qualifying': 'SQ', 'Race': 'R', 'Sprint': 'S'}
+    DRIVERS = [(1, 'AAA', 'X'), (2, 'BBB', 'X'), (3, 'CCC', 'Y')]
+
+    def __init__(self):
+        self.calls, self.schedule_years, self.overrides = [], [], {}
+
+    def key(self, year, rnd, code):
+        return (year - 2000) * 1000 + rnd * 10 + ['Q', 'SQ', 'S', 'R'].index(code)
+
+    def schedule(self, year, **kwargs):
+        self.schedule_years.append(year)
+        rows = []
+        for rnd, (name, location, sprint) in enumerate(self.EVENTS, 1):
+            friday = pd.Timestamp(f'{year}-03-06 12:00') + pd.Timedelta(weeks=rnd)
+            names = (['Practice 1', 'Sprint Qualifying', 'Sprint', 'Qualifying', 'Race'] if sprint
+                     else ['Practice 1', 'Practice 2', 'Practice 3', 'Qualifying', 'Race'])
+            hours = [0, 4, 22, 26, 49] if sprint else [0, 4, 22, 26, 49]
+            row = dict(EventName=name, OfficialEventName=name.upper(), Location=location, RoundNumber=rnd)
+            for i, (session, hour) in enumerate(zip(names, hours), 1):
+                row[f'Session{i}'], row[f'Session{i}DateUtc'] = session, friday + pd.Timedelta(hours=hour)
+            rows.append(row)
+        return pd.DataFrame(rows)
+
+    def sessions(self, year):
+        rows = []
+        for _, event in self.schedule(year).iterrows():
+            for i in range(1, 6):
+                code = self.CODES.get(event[f'Session{i}'])
+                if code:
+                    start = event[f'Session{i}DateUtc'].tz_localize('UTC')
+                    rows.append(dict(session_key=self.key(year, event['RoundNumber'], code),
+                                     session_name=event[f'Session{i}'], date_start=start.isoformat(),
+                                     date_end=(start + pd.Timedelta(hours=2)).isoformat(), is_cancelled=False))
+        self.schedule_years.pop()
+        return rows
+
+    def pace(self, key, number):
+        """A lap time that depends on the session, so each session has its own pace ratios."""
+        return 90. + number * (1 + key % 7) / 10
+
+    def fetch(self, endpoint, key, *args, **kwargs):
+        self.calls.append((endpoint, key))
+        if (endpoint, key) in self.overrides:
+            return self.overrides[endpoint, key]
+        start = pd.Timestamp('2026-01-01', tz='UTC')
+        scored = key % 10 >= 2
+        if endpoint == 'drivers':
+            return [dict(driver_number=n, name_acronym=a, first_name=a[0], last_name='Driver', team_name=t)
+                    for n, a, t in self.DRIVERS]
+        if endpoint == 'session_result' and not scored:
+            return [dict(driver_number=n, position=n, duration=[self.pace(key, n) + 1, self.pace(key, n), None])
+                    for n, _, _ in self.DRIVERS]
+        if endpoint == 'session_result':
+            return [dict(driver_number=n, position=n, number_of_laps=5, dnf=False, dns=False, dsq=False)
+                    for n, _, _ in self.DRIVERS]
+        if endpoint == 'laps':
+            return [dict(driver_number=n, lap_number=lap, lap_duration=self.pace(key, n), is_pit_out_lap=False,
+                         duration_sector_1=30., duration_sector_2=30., duration_sector_3=self.pace(key, n) - 60,
+                         date_start=(start + pd.Timedelta(seconds=100 * lap)).isoformat())
+                    for n, _, _ in self.DRIVERS for lap in range(1, 6)]
+        if endpoint == 'position':
+            return [dict(driver_number=n, position=n, date=start.isoformat()) for n, _, _ in self.DRIVERS]
+        return []  # stints, race_control
+
+    def patched(self):
+        def no_network(*args, **kwargs):
+            raise AssertionError('network access in an offline test')
+        stack = contextlib.ExitStack()
+        stack.enter_context(patch.object(fastf1, 'get_event_schedule', side_effect=self.schedule))
+        stack.enter_context(patch.object(fastf1, 'get_session', side_effect=no_network))
+        stack.enter_context(patch.object(award, 'openf1_sessions', side_effect=self.sessions))
+        stack.enter_context(patch.object(award, 'fetch_openf1', side_effect=self.fetch))
+        stack.enter_context(patch.object(award, 'get_json', side_effect=no_network))
+        return stack
+
+    def keys(self):
+        return {key for _, key in self.calls}
+
+
+class OpenF1LoaderTests(unittest.TestCase):
+    """The leakage invariants of AGENTS.md, for sessions loaded from OpenF1.
+
+    The target is round 6, the Uniform Grand Prix; rounds 1-5 and the round 2 sprint are earlier.
+    """
+    def setUp(self):
+        self.api = FakeOpenF1()
+        for context in (patch.dict(NS, DATA_SOURCE='openf1', TARGET_RACE=(2026, 'Uniform Grand Prix'),
+                                   TARGET_KIND='race', VENUE_HISTORY_SEASONS=(2024, 2025)),
+                        self.api.patched(), contextlib.redirect_stdout(io.StringIO())):
+            context.__enter__()
+            self.addCleanup(context.__exit__, None, None, None)
+
+    def pool(self):
+        _, earlier = NS['resolve_schedule'](2026, 'Uniform Grand Prix')
+        return earlier, pd.concat(NS['load_training_pool'](earlier, 2026), ignore_index=True)
+
+    def test_openf1_frames_match_the_fastf1_frames(self):
+        api, q, r = self.api, self.api.key(2026, 1, 'Q'), self.api.key(2026, 1, 'R')
+        api.overrides['session_result', q] = [
+            dict(driver_number=2, position=1, duration=[91., 90., None]),
+            dict(driver_number=1, position=2, duration=[90.9, 91.5, None]),   # best lap was in Q1
+            dict(driver_number=3, position='RT', duration=[None, None, None])]
+        api.overrides['drivers', q] = api.fetch('drivers', q) + [dict(driver_number=4, name_acronym='DDD')]
+        quali = NS['openf1_quali_frame'](2026, 1, 'Q')
+        session = SimpleNamespace(results=quali_results(), load=lambda **kwargs: None)
+        with patch.object(fastf1, 'get_session', return_value=session):
+            self.assertEqual(list(quali.columns), list(NS['fastf1_quali_frame'](2026, 1, 'Q').columns))
+        self.assertEqual(quali.Driver.tolist(), ['BBB', 'AAA', 'CCC', 'DDD'])
+        self.assertEqual(quali.DriverNumber.tolist(), ['2', '1', '3', '4'])
+        self.assertEqual(quali.FullName.tolist()[:2], ['B Driver', 'A Driver'])
+        np.testing.assert_allclose(quali.QualiRatio, [1., 90.9 / 90., np.nan, np.nan], equal_nan=True)
+        np.testing.assert_allclose(quali.QualifyingPosition, [1., 2., np.nan, np.nan], equal_nan=True)
+        self.assertEqual(quali.MissingQualiTime.tolist(), [False, False, True, True])   # entrants are kept
+
+        start = pd.Timestamp(next(s for s in api.sessions(2026) if s['session_key'] == r)['date_start'])
+        def lap(number, lap_number, seconds, out=False):
+            return dict(driver_number=number, lap_number=lap_number, lap_duration=seconds, is_pit_out_lap=out,
+                        duration_sector_1=30., duration_sector_2=30., duration_sector_3=seconds - 60,
+                        date_start=(start + pd.Timedelta(seconds=100 * lap_number)).isoformat())
+        api.overrides['laps', r] = (
+            [lap(1, n, s, out=n == 4) for n, s in enumerate([100., 100., 120., 125., 100., 100., 300.], 1)]
+            + [lap(2, n, 101.) for n in range(1, 7)] + [lap(3, n, 102.) for n in range(1, 3)])
+        api.overrides['session_result', r] = [
+            dict(driver_number=2, position=1, number_of_laps=6), dict(driver_number=1, position=2, number_of_laps=6),
+            dict(driver_number=4, position=None, number_of_laps=0, dns=True),
+            dict(driver_number=3, position=None, number_of_laps=2, dnf=True)]
+        api.overrides['drivers', r] = api.overrides['drivers', q]
+        api.overrides['position', r] = [
+            dict(driver_number=1, position=1, date=(start - pd.Timedelta(hours=1)).isoformat()),
+            dict(driver_number=2, position=2, date=(start - pd.Timedelta(hours=1)).isoformat()),
+            dict(driver_number=3, position=3, date=(start - pd.Timedelta(hours=1)).isoformat()),
+            dict(driver_number=1, position=3, date=(start - pd.Timedelta(minutes=30)).isoformat()),   # grid penalty
+            dict(driver_number=3, position=1, date=(start - pd.Timedelta(minutes=30)).isoformat()),
+            dict(driver_number=1, position=1, date=(start + pd.Timedelta(minutes=5)).isoformat())]    # after the start
+        outcome = NS['openf1_race_outcome'](2026, 1, 'R').set_index('Driver')
+        self.assertEqual(list(outcome.columns), ['FinishPosition', 'GridPosition', 'NotClassified', 'LapsCompleted',
+            'RacePace', 'FieldMedianPace', 'PaceRatio', 'RaceLaps', 'PitLossRatio', 'StopsPerDriver', 'DegPerLap',
+            'SCPerLap'])
+        self.assertEqual(outcome.FinishPosition.to_dict(), dict(BBB=1., AAA=2., CCC=3., DDD=4.))   # DNF ahead of DNS
+        self.assertEqual(outcome.NotClassified.to_dict(), dict(BBB=False, AAA=False, CCC=True, DDD=True))
+        self.assertEqual(outcome.GridPosition.to_dict(), dict(BBB=2., AAA=3., CCC=1., DDD=4.))     # no slot: the back
+        # AAA's in-lap (3) and out-lap (4) are not pace, and lap 7 is after the winner's six laps.
+        self.assertEqual(outcome.RacePace.dropna().to_dict(), dict(AAA=100., BBB=101., CCC=102.))
+        self.assertAlmostEqual(outcome.PaceRatio['AAA'], 100. / 101.)
+        self.assertEqual(outcome.RaceLaps.unique().tolist(), [6.])
+
+    def test_openf1_race_target_loads_only_its_qualifying(self):
+        api = self.api
+        frame = NS['build_race_frame'](2026, 6, False)
+        self.assertEqual(api.keys(), {api.key(2026, 6, 'Q')})
+        self.assertEqual(len(frame), 3)
+        for column in OUTCOME_COLUMNS:
+            self.assertTrue(frame[column].isna().all(), column)
+        api.calls.clear()
+        for load in (lambda: NS['get_race_outcome'](2026, 6, 'R'),
+                     lambda: NS['get_race_outcome'](2026, 'Uniform Grand Prix', 'R'),
+                     lambda: NS['get_quali_frame'](2026, 6, 'R'),
+                     lambda: NS['build_race_frame'](2026, 6, True)):
+            with self.assertRaisesRegex(ValueError, 'Refusing'):
+                load()
+        # Nothing of the Grand Prix was fetched: the refusal comes before any download.
+        self.assertNotIn(api.key(2026, 6, 'R'), api.keys())
+        self.assertLessEqual(api.keys(), {api.key(2026, 6, 'Q')})
+
+    def test_openf1_sprint_target_loads_only_sprint_qualifying(self):
+        api = self.api
+        with patch.dict(NS, TARGET_RACE=(2026, 'Yankee Grand Prix'), TARGET_KIND='sprint'):
+            frame = NS['build_race_frame'](2026, 2, False, kind='sprint')
+            self.assertEqual(api.keys(), {api.key(2026, 2, 'SQ')})
+            self.assertEqual(frame.RaceId.unique().tolist(), ['2026 2 Sprint'])
+            self.assertTrue(frame.PaceRatio.isna().all())
+            api.calls.clear()
+            for code in ('S', 'Q', 'R'):
+                for loader in ('get_quali_frame', 'get_race_outcome'):
+                    with self.assertRaisesRegex(ValueError, 'Refusing'):
+                        NS[loader](2026, 2, code)
+            with self.assertRaisesRegex(ValueError, 'Refusing'):
+                NS['build_race_frame'](2026, 2, True, kind='sprint')
+            self.assertLessEqual(api.keys(), {api.key(2026, 2, 'SQ')})
+            NS['build_race_frame'](2026, 1, True)   # the earlier Grand Prix is a training session
+
+    def test_openf1_refuses_sessions_not_strictly_before_the_target(self):
+        api = self.api
+        # Tango is before Uniform alphabetically and after it on the calendar.
+        for code in ('Q', 'R'):
+            with self.assertRaisesRegex(ValueError, 'Refusing'):
+                NS['openf1_session'](2026, 7, code)
+            with self.assertRaisesRegex(ValueError, 'Refusing'):
+                NS['openf1_session'](2026, 'Tango Grand Prix', code)
+        with self.assertRaisesRegex(ValueError, 'after the 2026 target season'):
+            NS['openf1_session'](2027, 1, 'R')
+        self.assertEqual(api.calls, [])
+        # Zulu is after Uniform alphabetically and before it on the calendar.
+        self.assertEqual(NS['openf1_session'](2026, 'Zulu Grand Prix', 'R')['session_key'], api.key(2026, 1, 'R'))
+        self.assertEqual(NS['openf1_session'](2026, 2, 'S')['session_key'], api.key(2026, 2, 'S'))
+        self.assertEqual(NS['openf1_session'](2025, 7, 'R')['session_key'], api.key(2025, 7, 'R'))
+        # A target the schedule cannot identify refuses everything of its season.
+        with patch.dict(NS, TARGET_RACE=(2026, 'Unknown Grand Prix')), self.assertRaises(ValueError):
+            NS['openf1_session'](2026, 1, 'R')
+
+        earlier, train = self.pool()
+        target_start = NS['resolve_schedule'](2026, 'Uniform Grand Prix')[0]['RaceStartUtc']
+        self.assertEqual(train.RaceId.drop_duplicates().tolist(),
+                         ['2026 1', '2026 2 Sprint', '2026 2', '2026 3', '2026 4', '2026 5'])
+        self.assertTrue((train.RaceStartUtc < target_start).all())
+        self.assertTrue((train.Year == 2026).all())
+        loaded = {key for key in api.keys() if key // 1000 == 26}
+        self.assertEqual({key // 10 % 100 for key in loaded}, {1, 2, 3, 4, 5})   # no round 6 or 7 session
+
+    def test_openf1_prior_pace_excludes_the_rows_own_session(self):
+        _, train = self.pool()
+        formed = NS['add_prior_form'](train)
+        for driver, rows in formed.groupby('Driver'):
+            rows = rows.sort_values('RaceStartUtc')
+            self.assertEqual(rows.RaceId.tolist(), ['2026 1', '2026 2 Sprint', '2026 2', '2026 3', '2026 4', '2026 5'])
+            self.assertTrue(np.isnan(rows.PriorPace.iloc[0]))
+            for i in range(1, len(rows)):
+                self.assertAlmostEqual(rows.PriorPace.iloc[i], rows.PaceRatio.iloc[:i].mean())
+        # Changing a session's own result leaves that session's feature unchanged.
+        last = train.RaceId == '2026 5'
+        changed = NS['add_prior_form'](train.assign(PaceRatio=train.PaceRatio.where(~last, 9.)))
+        np.testing.assert_allclose(changed.PriorPace, formed.PriorPace, equal_nan=True)
+
+    def test_openf1_pool_is_imputed_and_scaled_inside_each_fold(self):
+        api = self.api
+        # CCC sets no time in the last earlier session, so its QualiRatio must be imputed.
+        key = api.key(2026, 5, 'Q')
+        api.overrides['session_result', key] = api.fetch('session_result', key)[:2]
+        _, train = self.pool()
+        labelled = NS['add_prior_form'](train)
+        self.assertTrue(labelled[labelled.RaceId == '2026 5'].QualiRatio.isna().any())
+        fitted = []
+        original = NS['make_model']
+        class RecordingModel:
+            def fit(self, x, y):
+                self.rows, self.model = labelled.loc[x.index], original().fit(x, y)
+                fitted.append(self)
+                return self
+            def predict(self, x):
+                if not labelled.loc[x.index, 'RaceStartUtc'].min() > self.rows.RaceStartUtc.max():
+                    raise AssertionError('Held-out session is not after the training fold')
+                return self.model.predict(x)
+        with patch.dict(NS, make_model=RecordingModel):
+            walk, _ = NS['validate'](labelled)
+        self.assertEqual(walk.RaceId.unique().tolist(), ['2026 4', '2026 5'])
+        self.assertEqual([m.rows.RaceIndex.max() for m in fitted], [3, 4])
+        for model in fitted:
+            past = model.rows[NS['FEATURES']]
+            np.testing.assert_allclose(model.model[0].statistics_, past.mean())    # imputer: fold rows only
+            np.testing.assert_allclose(model.model[1].mean_, past.mean())          # scaler: fold rows only
+        self.assertFalse(np.allclose(fitted[0].model[0].statistics_, labelled[NS['FEATURES']].mean()))
+        self.assertTrue(np.isfinite(walk.Predicted).all())
+
+    def test_openf1_venue_history_comes_only_from_earlier_seasons(self):
+        api = self.api
+        _, train = self.pool()
+        api.calls.clear()
+        api.schedule_years.clear()
+        history = NS['load_venue_history']({'zulu', 'yankee', 'uniform'}, 2026)
+        self.assertEqual(sorted(set(api.schedule_years)), [2024, 2025])    # no 2026 schedule read
+        self.assertEqual({key // 1000 for key in api.keys()}, {24, 25})
+        self.assertEqual(set(history.Season), {2024, 2025})
+        self.assertEqual(set(history.Venue), {'zulu', 'yankee', 'uniform'})
+        self.assertEqual(history.groupby(['Season', 'Venue']).Session.agg(' '.join).loc[2025].to_dict(),
+                         dict(uniform='Q Q Q R R R', yankee='Q Q Q S S S R R R', zulu='Q Q Q R R R'))
+        frame = NS['add_venue_history'](train.assign(Venue=train.Location.map(NS['venue_key'])), history)
+        self.assertEqual(len(frame), len(train))
+        self.assertTrue(frame[frame.Venue == 'zulu'].VenuePace.notna().all())
+        self.assertTrue(frame[frame.Venue == 'x-ray'].VenuePace.isna().all())
+        api.calls.clear()
+        with patch.dict(NS, VENUE_HISTORY_SEASONS=(2025, 2026)), self.assertRaises(ValueError):
+            NS['load_venue_history']({'zulu'}, 2026)
+        self.assertEqual(api.calls, [])
+        with self.assertRaises(ValueError):
+            NS['add_venue_history'](train.assign(Venue='zulu'), history.assign(Season=2026))
+
+    def test_openf1_fails_loudly_without_qualifying_and_skips_missing_training_sessions(self):
+        api, target = self.api, self.api.key(2026, 6, 'Q')
+        api.overrides['session_result', target] = []      # qualifying has not run
+        with self.assertRaisesRegex(ValueError, 'No Q data published'):
+            NS['build_race_frame'](2026, 6, False)
+        api.overrides['session_result', target] = [dict(driver_number=n, position=None, duration=[None] * 3)
+                                                   for n in (1, 2, 3)]
+        with self.assertRaisesRegex(ValueError, 'No Q times available'):
+            NS['build_race_frame'](2026, 6, False)
+        self.assertNotIn(api.key(2026, 6, 'R'), api.keys())
+
+        earlier, _ = NS['resolve_schedule'](2026, 'Uniform Grand Prix')[1], None
+        api.overrides['laps', api.key(2026, 3, 'R')] = []                 # no laps published
+        api.overrides['session_result', api.key(2026, 4, 'R')] = []       # no classification published
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            frames = NS['load_training_pool'](earlier, 2026)
+        self.assertEqual([f.RaceId.iloc[0] for f in frames], ['2026 1', '2026 2 Sprint', '2026 2', '2026 5'])
+        self.assertIn('SKIPPED X-ray Grand Prix race', output.getvalue())
+        self.assertIn('SKIPPED Whiskey Grand Prix race', output.getvalue())
+        self.assertIn('Loaded 4/6 earlier scored sessions', output.getvalue())
+        api.overrides['laps', api.key(2026, 5, 'R')] = []
+        with self.assertRaisesRegex(RuntimeError, 'Need at least 4 usable earlier sessions'):
+            NS['load_training_pool'](earlier, 2026)
 
 
 if __name__ == '__main__': unittest.main()
