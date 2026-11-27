@@ -1,8 +1,8 @@
 # F1 Race Predictions
 
 Predict relative race pace using qualifying performance and earlier races and sprints
-from the same season. The notebook defaults to the **2026 United States Grand Prix at
-Austin (October 25)**; set `TARGET_KIND = "sprint"` to predict a sprint instead. Its main
+from the same season. The notebook defaults to the **2026 São Paulo Grand Prix at
+Interlagos (November 8)**; set `TARGET_KIND = "sprint"` to predict a sprint instead. Its main
 output is a pace ranking. A CatBoost finishing-order
 ranker is also validated, and its order is shown only if it beats simple baselines.
 A podium section compares 24 orderings and probability models (rankers, ratings,
@@ -18,8 +18,9 @@ python3.12 -m venv .venv
 ./.venv/bin/jupyter notebook f1_race_prediction.ipynb
 ```
 
-Run the notebook from top to bottom. Timing data is downloaded through FastF1 and
-cached under `cache/`; the first run can take several minutes.
+Run the notebook from top to bottom. Session data is downloaded from OpenF1 and cached
+under `cache/openf1/`, at most one request a second, so the first run takes a while.
+The calendar comes from FastF1's schedule (see [Data source](#data-source)).
 
 `python score_predictions.py` scores the saved predictions in `results/` against the
 actual classifications in `results/actual/` and writes `results/scorecard.md`. A
@@ -28,22 +29,24 @@ missing result is fetched through FastF1 and saved; `--refresh` refetches all of
 The configuration defaults to:
 
 ```python
-TARGET_RACE = (2026, "United States Grand Prix")
+TARGET_RACE = (2026, "São Paulo Grand Prix")
 TARGET_KIND = "race"   # or "sprint"
 SESSION_CODES = {"race": ("Q", "R"), "sprint": ("SQ", "S")}
+DATA_SOURCE = "openf1"  # or "fastf1"
 ```
 
 The notebook resolves the exact event name from FastF1's schedule, then loads
 sessions by round number. `EXPECTED_VENUES` pins known targets to a location and the
-UTC date of the scored session: the United States GP must be at Austin on October 25,
-the Singapore Sprint at Marina Bay on October 10, and the relocated Bahrain GP at
-Sepang/Kuala Lumpur on October 4 (an outdated Sakhir entry is rejected).
+UTC date of the scored session: the São Paulo GP must be at São Paulo (Interlagos) on
+November 8, the United States GP at Austin on October 25, the Singapore Sprint at Marina
+Bay on October 10, and the relocated Bahrain GP at Sepang/Kuala Lumpur on October 4 (an
+outdated Sakhir entry is rejected).
 
 Training sessions are selected automatically: every 2026 Grand Prix **and** sprint
 whose scored session starts strictly before the target, ordered by UTC start. For the
-United States GP (20:00 UTC) that is all 17 earlier Grands Prix (rounds 1–17, through
-the October 11 race at Marina Bay) and the 6 earlier sprints (China, Miami, Canada,
-British, Dutch, Singapore): 23 sessions. Sprint and GP rows can be pooled because every quantity is a ratio
+São Paulo GP (17:00 UTC) that is all 19 earlier Grands Prix (rounds 1–19, through
+the November 1 race at Mexico City) and the 6 sprints (China, Miami, Canada,
+British, Dutch, Singapore): 25 sessions. Sprint and GP rows can be pooled because every quantity is a ratio
 within its own session. Each sprint is its own group (`RaceId` ends in `Sprint`), and a
 weekend's sprint precedes its Grand Prix in the form features. No sprint flag is added
 to the features. Missing sessions are reported and skipped; at least four usable
@@ -51,10 +54,14 @@ sessions are required.
 
 For the target, only its qualifying is loaded (`Q` for a Grand Prix, `SQ` for a sprint).
 The scored session, and for a sprint the weekend's later qualifying and Grand Prix, are
-never loaded, including when the notebook is rerun afterwards. Target qualifying must contain usable times. If qualifying results
-contain no times, the notebook retries with official timing laps and race-control
-messages so FastF1 can reconstruct the classification. That fallback matters for
-sprint qualifying, which the Ergast-compatible results service does not provide.
+never loaded, including when the notebook is rerun afterwards. Target qualifying must contain usable times.
+With `DATA_SOURCE = "openf1"` every load goes through one check, `openf1_session`, which
+refuses a session unless its scheduled start is strictly before the target's scored
+session. It refuses before anything is downloaded, whatever the caller asked for.
+With `DATA_SOURCE = "fastf1"`, if qualifying results contain no times, the notebook
+retries with official timing laps and race-control messages so FastF1 can reconstruct
+the classification. That fallback matters for sprint qualifying, which the
+Ergast-compatible results service does not provide.
 
 ## Model
 
@@ -184,7 +191,7 @@ pooling a Bayesian hierarchy would. XGBoost and LightGBM need the OpenMP runtime
 (`brew install libomp`), which this environment does not have; their tree boosting is covered
 by the CatBoost and histogram-boosting models, and XGBoost's pairwise objective by `PairLogit`.
 LambdaMART is missing. CatBoost's `LambdaMart` objective was in the first run and put none of
-the 51 podium places in its top three. Checked on training data only, it did not fit its own
+the 51 podium places then held out in its top three. Checked on training data only, it did not fit its own
 training races (training NDCG at the level of the reversed order), and the direction of the
 order it learned flipped with CatBoost's leaf-estimation method. That is a fitting failure in
 catboost 1.2.10, so it was removed rather than re-tuned on held-out results. LightGBM's
@@ -192,8 +199,8 @@ catboost 1.2.10, so it was removed rather than re-tuned on held-out results. Lig
 
 Training rows and targets stay within 2026, so the model does not assume that an
 earlier season's competitive order carries across the regulation change. Earlier seasons
-enter only through the two venue-history features. For every 2026 session, not just
-Singapore, the notebook loads that circuit's 2023–2025 qualifying, Grands Prix and sprints
+enter only through the two venue-history features. For every 2026 session, not just the
+target, the notebook loads that circuit's 2023–2025 qualifying, Grands Prix and sprints
 (`VENUE_HISTORY_SEASONS`). It then averages each driver's qualifying ratio and pace ratio
 there. Circuits are matched by FastF1 location (with aliases for renamed locations such as
 Miami Gardens/Miami), so the 2026 Barcelona race matches earlier Spanish Grands Prix and
@@ -201,7 +208,7 @@ Madrid and Sepang have no history. Because every training session gets the same 
 the walk-forward learns and scores how much circuit history is worth. Drivers without
 history at a circuit get the fold's training mean. These numbers mostly reflect the car a
 driver had in those seasons, so they are a weak signal about the driver at that circuit.
-The first run downloads about 100 earlier-season sessions.
+The first run downloads about 120 earlier-season sessions.
 
 ## Validation
 
@@ -220,38 +227,46 @@ races alphabetically, invalidating its chronological validation claims. Use the
 corrected notebook's executed results to assess performance; improvement over the
 baselines is not assumed.
 
-The verified run (October 10, 2026, Singapore Sprint target, venue history included)
-loaded all 21 earlier scored sessions (16 Grands Prix, 5 sprints) and 96 earlier-season
-venue-history sessions. 2025 Miami qualifying has no usable times in FastF1 and was skipped.
-It evaluated 17 held-out sessions, 13 Grands Prix and 4 sprints (368 driver-sessions with
-race pace):
+The verified run (November 15, 2026, São Paulo Grand Prix target, OpenF1 data, venue history
+included) loaded all 25 earlier scored sessions (19 Grands Prix, 6 sprints) and 121
+earlier-season venue-history sessions; none was skipped. It evaluated 21 held-out sessions,
+16 Grands Prix and 5 sprints (454 driver-sessions with race pace):
 
 | Metric | Model | Baseline |
 |---|---:|---:|
-| Pace MAE, all rows | 0.006858 | 0.013386 (field median) |
-| Pace MAE, rows with qualifying times | 0.006777 | 0.022341 (qualifying ratio) |
-| Mean per-session Spearman | 0.900344 | 0.898312 (qualifying order) |
+| Pace MAE, all rows | 0.009156 | 0.015058 (field median) |
+| Pace MAE, rows with qualifying times | 0.009116 | 0.023582 (qualifying ratio) |
+| Mean per-session Spearman | 0.882491 | 0.883876 (qualifying order) |
 
-The same scores on the 4 held-out sprints only (Miami, Canada, British, Dutch; 86 rows):
+The same scores on the 5 held-out sprints only (Miami, Canada, British, Dutch, Singapore; 106
+rows):
 
 | Metric | Model | Baseline |
 |---|---:|---:|
-| Pace MAE, all rows | 0.004870 | 0.012234 (field median) |
-| Pace MAE, rows with qualifying times | 0.004716 | 0.022647 (qualifying ratio) |
-| Mean per-sprint Spearman | 0.920491 | 0.932005 (sprint qualifying order) |
+| Pace MAE, all rows | 0.014754 | 0.021013 (field median) |
+| Pace MAE, rows with qualifying times | 0.014905 | 0.031625 (qualifying ratio) |
+| Mean per-sprint Spearman | 0.834367 | 0.848072 (sprint qualifying order) |
 
-Four sprints is a very small sample. On them the model is calibrated better than the
+Five sprints is a very small sample. On them the model is calibrated better than the
 baselines but orders drivers no better than sprint qualifying does.
+
+These errors are higher than in the October 10 run (pace MAE 0.006858 over 17 sessions), and
+one session accounts for much of the rise. The Singapore sprint ran behind the safety car
+from lap 2 to lap 6 on a wet track. Five drivers who retired early have pace ratios of 1.11
+to 1.49 there, each the median of a few slow laps, and no model predicts those. That sprint's
+Spearman is 0.507 for the model and 0.547 for sprint qualifying order. The pace definition
+was not changed for it; the same values are training labels for later sessions and enter
+those drivers' `PriorPace`.
 
 **Venue history did not help.** The notebook refits the pace model on the same folds without
 `VenuePace` and `VenueQualiRatio`:
 
 | Folds | Features | Pace MAE | Mean Spearman |
 |---|---|---:|---:|
-| All 17 | With venue history | 0.006858 | 0.900344 |
-| All 17 | Without venue history | **0.006807** | **0.903830** |
-| 4 sprints | With venue history | 0.004870 | 0.920491 |
-| 4 sprints | Without venue history | **0.004755** | **0.931028** |
+| All 21 | With venue history | 0.009156 | 0.882491 |
+| All 21 | Without venue history | **0.009017** | **0.885362** |
+| 5 sprints | With venue history | 0.014754 | 0.834367 |
+| 5 sprints | Without venue history | **0.014655** | **0.839110** |
 
 The differences are small and untested, but they all point the same way: 2023–2025 results at
 a circuit add nothing measurable beyond 2026 qualifying and form. The features remain in the
@@ -261,15 +276,16 @@ The finishing-order ranker uses the same walk-forward folds. It is compared with
 and with the Ridge pace prediction ranked within each session, using position MAE, per-session
 Spearman correlation and top-three overlap (share of the actual podium predicted in the
 top three). It is adopted only if it beats both baselines on mean position MAE and mean
-Spearman, over all folds. Verified run, 17 held-out sessions (374 classified driver-sessions):
+Spearman, over all folds. Verified run, 21 held-out sessions (462 driver-sessions):
 
 | Method | Position MAE | Spearman | Top-3 overlap | Sprints only: MAE | Spearman | Top-3 |
 |---|---:|---:|---:|---:|---:|---:|
-| CatBoost ranker | 3.289 | 0.706 | 0.569 | 2.227 | 0.869 | 0.667 |
-| Grid order | **3.128** | 0.697 | 0.647 | **1.773** | **0.888** | **0.833** |
-| Ridge pace ranking | 3.193 | **0.714** | **0.667** | 2.182 | 0.861 | **0.833** |
+| CatBoost ranker | 3.255 | 0.719 | 0.619 | 2.855 | 0.793 | 0.667 |
+| Grid order | 3.216 | 0.695 | 0.635 | **2.400** | **0.811** | **0.800** |
+| Ridge pace ranking | **3.203** | **0.722** | **0.698** | 2.782 | 0.782 | **0.800** |
 
-The ranker is **not adopted**. An earlier exploratory sweep (depth 2–3, fewer iterations,
+The ranker is **not adopted**: it beats grid order but not the Ridge pace ranking. An earlier
+exploratory sweep (depth 2–3, fewer iterations,
 `PairLogit`/`QuerySoftMax`, reduced feature sets, other seeds), run on the 15-race Bahrain
 pool, did not change the decision there and was selected on those same held-out races. The
 check runs again on every execution, so the ranker is adopted automatically if it starts
@@ -277,7 +293,7 @@ winning as the season pool grows.
 
 ### Podium comparison results
 
-Same 17 held-out sessions, scored on the same 374 driver-sessions (51 podium places).
+Same 21 held-out sessions, scored on the same 462 driver-sessions (63 podium places).
 Podium overlap is correct places out of three; winner and exact order are the share of
 sessions where the predicted winner or the predicted top three in order was right. Brier
 score and log loss are per-driver podium (yes/no) probabilities, averaged per session;
@@ -285,112 +301,115 @@ probabilities are clipped to [0.001, 0.999] for log loss.
 
 | Model | Podium overlap | Winner correct | Exact order | Brier | Log loss | Overlap diff vs Ridge [95% CI] |
 |---|---:|---:|---:|---:|---:|---|
-| Grid order | 0.647 | **0.647** | 0.000 | | | -0.020 [-0.059, 0.000] |
-| Qualifying order | 0.627 | **0.647** | 0.000 | | | -0.039 [-0.098, 0.000] |
-| Prior finish | 0.451 | 0.118 | 0.000 | | | -0.216 [-0.294, -0.137] (worse) |
-| Ridge pace | 0.667 | **0.647** | 0.059 | | | reference |
-| CatBoost | 0.569 | 0.471 | 0.000 | | | -0.098 [-0.196, -0.000] (worse) |
-| Logistic | 0.627 | 0.588 | 0.000 | 0.067 | 0.214 | -0.039 [-0.118, 0.039] |
-| Shallow tree | 0.588 | 0.529 | 0.059 | 0.078 | 0.238 | -0.078 [-0.157, 0.000] |
-| Simulation | 0.647 | 0.529 | 0.059 | 0.066 | 0.201 | -0.020 [-0.059, 0.000] |
-| Grid-slot rate | 0.647 | **0.647** | 0.000 | 0.066 | 0.212 | -0.020 [-0.059, 0.000] |
-| PairLogit | 0.569 | 0.588 | 0.000 | | | -0.098 [-0.196, 0.020] |
-| Plackett-Luce | 0.647 | 0.529 | 0.059 | 0.085 | 0.273 | -0.020 [-0.078, 0.039] |
-| Bradley-Terry | 0.647 | **0.647** | 0.059 | | | -0.020 [-0.078, 0.039] |
-| Elo | 0.451 | 0.235 | 0.000 | | | -0.216 [-0.353, -0.078] (worse) |
-| Glicko-2 | 0.471 | 0.176 | 0.000 | | | -0.196 [-0.314, -0.078] (worse) |
-| TrueSkill | 0.490 | 0.353 | 0.000 | | | -0.176 [-0.314, -0.039] (worse) |
-| Ordinal logit | 0.647 | 0.588 | 0.000 | 0.069 | 0.220 | -0.020 [-0.059, 0.000] |
-| Random forest | 0.647 | 0.471 | 0.059 | 0.067 | 0.201 | -0.020 [-0.078, 0.039] |
-| CatBoost classifier | 0.647 | 0.529 | **0.118** | 0.074 | 0.242 | -0.020 [-0.118, 0.078] |
-| MLP | 0.627 | 0.529 | 0.000 | 0.071 | 0.229 | -0.039 [-0.137, 0.059] |
-| Logistic + isotonic | 0.627 | 0.588 | 0.000 | 0.071 | 0.250 | -0.039 [-0.137, 0.059] |
-| Shallow tree + isotonic | 0.608 | 0.588 | 0.059 | 0.079 | 0.255 | -0.059 [-0.137, 0.020] |
-| Lap simulation | 0.627 | 0.588 | 0.000 | **0.064** | **0.198** | -0.039 [-0.098, 0.000] |
-| Rank average | 0.627 | **0.647** | **0.118** | | | -0.039 [-0.098, 0.000] |
-| Probability average | **0.686** | **0.647** | 0.059 | 0.066 | 0.204 | +0.020 [-0.039, 0.098] |
+| Grid order | 0.635 | 0.667 | 0.000 | | | -0.063 [-0.127, -0.016] (worse) |
+| Qualifying order | 0.619 | 0.667 | 0.000 | | | -0.079 [-0.143, -0.032] (worse) |
+| Prior finish | 0.508 | 0.238 | 0.000 | | | -0.190 [-0.254, -0.127] (worse) |
+| Ridge pace | **0.698** | 0.619 | 0.048 | | | reference |
+| CatBoost | 0.619 | 0.476 | 0.000 | | | -0.079 [-0.159, -0.000] (worse) |
+| Logistic | 0.667 | 0.667 | 0.000 | 0.064 | 0.198 | -0.032 [-0.095, 0.032] |
+| Shallow tree | 0.587 | 0.571 | 0.048 | 0.074 | 0.228 | -0.111 [-0.175, -0.048] (worse) |
+| Simulation | 0.683 | 0.476 | 0.048 | 0.063 | 0.194 | -0.016 [-0.048, 0.000] |
+| Grid-slot rate | 0.635 | 0.667 | 0.000 | 0.065 | 0.207 | -0.063 [-0.127, -0.016] (worse) |
+| PairLogit | 0.540 | 0.524 | 0.000 | | | -0.159 [-0.254, -0.048] (worse) |
+| Plackett-Luce | 0.651 | 0.524 | 0.048 | 0.083 | 0.268 | -0.048 [-0.111, 0.016] |
+| Bradley-Terry | 0.683 | **0.714** | 0.048 | | | -0.016 [-0.063, 0.032] |
+| Elo | 0.476 | 0.238 | 0.000 | | | -0.222 [-0.333, -0.111] (worse) |
+| Glicko-2 | 0.524 | 0.190 | 0.000 | | | -0.175 [-0.286, -0.079] (worse) |
+| TrueSkill | 0.508 | 0.333 | 0.000 | | | -0.190 [-0.302, -0.079] (worse) |
+| Ordinal logit | 0.667 | 0.619 | 0.000 | 0.066 | 0.212 | -0.032 [-0.079, 0.000] |
+| Random forest | 0.651 | 0.571 | 0.000 | 0.066 | 0.196 | -0.048 [-0.111, 0.016] |
+| CatBoost classifier | 0.635 | 0.524 | **0.095** | 0.075 | 0.241 | -0.063 [-0.175, 0.032] |
+| MLP | 0.635 | 0.619 | 0.000 | 0.067 | 0.208 | -0.063 [-0.159, 0.032] |
+| Logistic + isotonic | 0.683 | 0.571 | 0.000 | 0.068 | 0.237 | -0.016 [-0.095, 0.063] |
+| Shallow tree + isotonic | 0.603 | 0.476 | **0.095** | 0.075 | 0.235 | -0.095 [-0.190, -0.016] (worse) |
+| Lap simulation | 0.667 | 0.476 | 0.000 | **0.062** | **0.193** | -0.032 [-0.079, 0.000] |
+| Rank average | 0.683 | 0.619 | **0.095** | | | -0.016 [-0.063, 0.032] |
+| Probability average | **0.698** | 0.619 | 0.000 | 0.064 | 0.198 | -0.000 [-0.079, 0.079] |
 
-Intervals are paired percentile bootstraps over the 17 sessions (10,000 resamples). A model
+Intervals are paired percentile bootstraps over the 21 sessions (10,000 resamples). A model
 is called better only if its interval excludes zero.
 
-**No model beats the Ridge pace ranking.** Ridge gets 34 of 51 podium places; the probability
-average gets 35, within noise, and fourteen models get 32 or 33. Five are clearly worse: prior
-finish, the CatBoost ranker, and the three rating systems (Elo, Glicko-2, TrueSkill), which use
-only earlier finishing orders and no qualifying. Among probabilities, Brier scores run from
-0.064 (lap simulation) to 0.085 (Plackett-Luce). Against the grid-slot rate, Plackett-Luce is
-worse on Brier and log loss, and the ordinal model, the shallow tree and the recalibrated tree
-are worse on Brier; no model is better. Plackett-Luce spreads probability too evenly (drivers
-it gave 0.35–0.65 made the podium 68% of the time), and isotonic recalibration made the
-logistic and tree probabilities worse rather than better. On the 4 held-out sprints (12
-podium places), twelve models got 10 of 12 and none got more. The comparison draws 69
-intervals against Ridge and 24 against the grid-slot rate with no multiplicity correction, and
-seventeen sessions cannot separate models that differ by a place or two per session. The
-per-session hits, bootstrap table and calibration table are in the notebook.
+**No model beats the Ridge pace ranking.** Ridge gets 44 of 63 podium places; the probability
+average ties it, and eleven models get 40 to 43, within noise. Eleven are worse: grid order
+(40), qualifying order (39), the grid-slot rate (40), the CatBoost ranker, the shallow tree
+and its recalibrated version, PairLogit, prior finish, and the three rating systems (Elo,
+Glicko-2, TrueSkill), which use only earlier finishing orders and no qualifying. Among
+probabilities, Brier scores run from 0.062 (lap simulation) to 0.083 (Plackett-Luce). Against
+the grid-slot rate, Plackett-Luce is worse on Brier and log loss, and the shallow tree and the
+recalibrated tree are worse on Brier; no model is better. Plackett-Luce spreads probability
+too evenly (drivers it gave 0.35–0.65 made the podium 68% of the time), and isotonic
+recalibration made the logistic and tree probabilities worse rather than better. On the 5
+held-out sprints (15 podium places), ten models got 12 of 15 and none got more. The comparison
+draws 69 intervals against Ridge and 24 against the grid-slot rate with no multiplicity
+correction, and twenty-one sessions cannot separate models that differ by a place or two per
+session. The per-session hits, bootstrap table and calibration table are in the notebook.
 
 **Retirement models.** On P(not classified) per driver, the distance-based hazard model and
-the shrunk per-race rate are indistinguishable: Brier 0.1285 vs 0.1281 (difference +0.0003
-[-0.0069, +0.0068]), log loss 0.4215 vs 0.4242 (-0.0026 [-0.0267, +0.0179]). The actual
-non-classification rate was 0.155 per driver; the two models predicted 0.192 and 0.178.
+the shrunk per-race rate are indistinguishable: Brier 0.1364 vs 0.1333 (difference +0.0031
+[-0.0042, +0.0106]), log loss 0.4462 vs 0.4357 (+0.0105 [-0.0162, +0.0415]). The actual
+non-classification rate was 0.167 per driver; the two models predicted 0.189 and 0.177.
 
 ### Pace model comparison results
 
-Same 17 held-out sessions and 368 driver-sessions as the pace validation. MAE is pooled over
+Same 21 held-out sessions and 454 driver-sessions as the pace validation. MAE is pooled over
 rows; Spearman is the mean per session; differences from Ridge are per-session paired
 bootstraps.
 
 | Model | Pace MAE | Mean Spearman | 80% coverage | MAE diff vs Ridge [95% CI] | Spearman diff vs Ridge [95% CI] |
 |---|---:|---:|---:|---|---|
-| Ridge | 0.006858 | 0.900 | | reference | reference |
-| Lasso | 0.006910 | 0.900 | | +0.000052 [-0.000096, 0.000194] | -0.000 [-0.004, 0.004] |
-| ElasticNet | 0.006892 | 0.901 | | +0.000034 [-0.000117, 0.000181] | +0.001 [-0.002, 0.004] |
-| Bayesian ridge | 0.006854 | 0.901 | 0.910 | -0.000004 [-0.000025, 0.000024] | +0.001 [-0.000, 0.003] |
-| Quantile | **0.006627** | **0.902** | 0.747 | -0.000227 [-0.000359, -0.000103] (better) | +0.002 [-0.006, 0.008] |
-| Mixed effects | 0.007025 | 0.890 | | +0.000172 [-0.000021, 0.000404] | -0.010 [-0.022, -0.002] (worse) |
-| Ridge + EWM form | 0.006910 | 0.900 | | +0.000051 [-0.000029, 0.000142] | -0.000 [-0.003, 0.003] |
-| Ridge + Kalman form | 0.006918 | 0.899 | | +0.000057 [-0.000096, 0.000233] | -0.001 [-0.005, 0.003] |
-| Kalman form only | 0.007816 | 0.856 | | +0.000955 [0.000481, 0.001485] (worse) | -0.045 [-0.068, -0.023] (worse) |
-| Random forest | 0.007084 | 0.900 | | +0.000225 [0.000025, 0.000426] (worse) | -0.000 [-0.011, 0.012] |
-| Gradient boosting | 0.007021 | 0.894 | | +0.000160 [-0.000084, 0.000431] | -0.006 [-0.018, 0.003] |
-| CatBoost | 0.007132 | 0.896 | | +0.000269 [-0.000037, 0.000642] | -0.005 [-0.014, 0.006] |
-| Gaussian process | 0.006983 | 0.896 | 0.872 | +0.000119 [-0.000057, 0.000283] | -0.004 [-0.013, 0.003] |
-| MLP | 0.007402 | 0.868 | | +0.000532 [-0.000022, 0.001287] | -0.033 [-0.091, -0.001] (worse) |
-| Mean of models | 0.006661 | **0.902** | | -0.000198 [-0.000358, -0.000062] (better) | +0.001 [-0.002, 0.005] |
-| Stacked | 0.006847 | 0.901 | | -0.000010 [-0.000122, 0.000116] | +0.000 [-0.008, 0.008] |
+| Ridge | 0.009156 | 0.882 | | reference | reference |
+| Lasso | 0.009079 | 0.883 | | -0.000077 [-0.000232, 0.000056] | +0.000 [-0.002, 0.002] |
+| ElasticNet | 0.009063 | 0.883 | | -0.000092 [-0.000253, 0.000048] | +0.000 [-0.002, 0.003] |
+| Bayesian ridge | 0.009107 | 0.883 | 0.911 | -0.000048 [-0.000098, -0.000005] (better) | +0.000 [-0.001, 0.002] |
+| Quantile | **0.008685** | **0.883** | 0.764 | -0.000466 [-0.000768, -0.000229] (better) | +0.001 [-0.006, 0.007] |
+| Mixed effects | 0.009384 | 0.867 | | +0.000234 [-0.000011, 0.000515] | -0.016 [-0.031, -0.005] (worse) |
+| Ridge + EWM form | 0.009445 | 0.873 | | +0.000280 [0.000023, 0.000622] (worse) | -0.009 [-0.022, -0.000] (worse) |
+| Ridge + Kalman form | 0.009528 | 0.871 | | +0.000360 [-0.000025, 0.000895] | -0.012 [-0.024, -0.002] (worse) |
+| Kalman form only | 0.010962 | 0.814 | | +0.001770 [0.000583, 0.003148] (worse) | -0.068 [-0.103, -0.038] (worse) |
+| Random forest | 0.009694 | 0.859 | | +0.000528 [0.000036, 0.001102] (worse) | -0.024 [-0.059, 0.001] |
+| Gradient boosting | 0.009395 | 0.856 | | +0.000227 [-0.000147, 0.000616] | -0.026 [-0.070, 0.002] |
+| CatBoost | 0.009658 | 0.883 | | +0.000489 [-0.000031, 0.001073] | +0.000 [-0.008, 0.009] |
+| Gaussian process | 0.009246 | 0.878 | 0.886 | +0.000083 [-0.000161, 0.000336] | -0.004 [-0.013, 0.005] |
+| MLP | 0.010024 | 0.847 | | +0.000848 [0.000145, 0.001650] (worse) | -0.035 [-0.077, -0.007] (worse) |
+| Mean of models | 0.008983 | 0.878 | | -0.000181 [-0.000420, 0.000059] | -0.004 [-0.010, 0.001] |
+| Stacked | 0.009062 | 0.874 | | -0.000092 [-0.000272, 0.000091] | -0.009 [-0.026, 0.005] |
 
-**Nothing orders drivers better than Ridge**; mixed effects, the MLP and the Kalman forecast
-alone order them worse. Two models have a lower pace MAE with intervals that exclude zero, the
-median (quantile) regression and the mean of models, both about 3% lower. The median regression
-minimises absolute error, the metric scored, so its gain is partly the choice of loss. EWM and
-Kalman form, which react faster to upgrades, changed nothing measurable. Partial pooling by
-driver and team made ordering slightly worse, and the tree ensembles, Gaussian process and MLP
-are no better and mostly worse on a pool this small. Nominal 80% intervals covered 91%
-(Bayesian ridge), 87% (Gaussian process) and 75% (quantile) of actual pace ratios. On the 4
-held-out sprints, the quantile model's mean Spearman (0.933) is level with sprint qualifying
-order (0.932). The Ridge pace model stays the main prediction: the gains are small, and
-adopting a model because it won this comparison would be selected on the same held-out
-sessions.
+**Nothing orders drivers better than Ridge**; mixed effects, Ridge with EWM or Kalman form, the
+MLP and the Kalman forecast alone order them worse. Two models have a lower pace MAE with
+intervals that exclude zero: the median (quantile) regression, about 5% lower, and the Bayesian
+ridge, 0.5% lower. The median regression minimises absolute error, the metric scored, so its
+gain is partly the choice of loss. EWM and Kalman form, which react faster to upgrades, made
+ordering worse. Partial pooling by driver and team also made ordering worse, and the tree
+ensembles, Gaussian process and MLP are no better and mostly worse on a pool this small.
+Nominal 80% intervals covered 91% (Bayesian ridge), 89% (Gaussian process) and 76% (quantile)
+of actual pace ratios. On the 5 held-out sprints, no pace model's mean Spearman (best 0.839,
+CatBoost) reaches sprint qualifying order (0.848). The Ridge pace model stays the main
+prediction: the gains are small, and adopting a model because it won this comparison would be
+selected on the same held-out sessions.
 
-Predicted Singapore Sprint podiums (top three, with P(podium) where available): Verstappen,
-Russell, Leclerc from Ridge pace, grid order, qualifying order, Bradley-Terry, the rank
-average and every probabilistic model except two. The lap simulation gives 0.72, 0.67 and
-0.50 (P(win) 0.32, 0.26, 0.13); the plain simulation gives 0.60, 0.60 and 0.49 (P(win) 0.25,
-0.24, 0.16). Plackett-Luce has the same three with Russell first (0.35, 0.32, 0.29). PairLogit
-and the CatBoost classifier have Norris third, the CatBoost ranker has Piastri third, and prior
-finish has Antonelli second. Elo, Glicko-2 and TrueSkill, which ignore
-qualifying, put Antonelli first. These probabilities come from 17 validation sessions, 4 of
-them sprints, so treat them as rough.
+Predicted São Paulo Grand Prix podiums (top three, with P(podium) where available): Norris,
+Antonelli, Leclerc from Ridge pace, Bradley-Terry, the rank average, Plackett-Luce (0.38,
+0.35, 0.30), the ordinal model (0.64, 0.57, 0.45) and the CatBoost classifier (0.56, 0.46,
+0.35). Both simulations have the same three with Antonelli first: the plain simulation gives
+0.71, 0.64 and 0.57 (P(win) 0.28, 0.28, 0.19) and the lap simulation 0.70, 0.59 and 0.54
+(P(win) 0.29, 0.25, 0.20). Grid order, qualifying order, the grid-slot rate and the MLP have
+Norris, Russell, Antonelli; the logistic models and the probability average have Norris,
+Antonelli, Russell; the random forest has Norris, Russell, Leclerc. The CatBoost ranker puts
+Lawson first and PairLogit puts him second. Elo, Glicko-2 and TrueSkill, which ignore
+qualifying, put Antonelli first, and prior finish puts Verstappen first. These probabilities
+come from 21 validation sessions, 5 of them sprints, so treat them as rough.
 
-The saved Singapore Sprint pace prediction contains 22 entrants. Its top five on pace are
-Max Verstappen, George Russell, Charles Leclerc, Oscar Piastri, and Lando Norris. A snapshot
-is in `results/sprint_prediction_2026-10-10.md`; the earlier Bahrain run is in
-`results/podium_prediction_2026-10-04.md`.
+The saved São Paulo Grand Prix pace prediction contains 22 entrants. Its top five on pace are
+Lando Norris, Kimi Antonelli, Charles Leclerc, Liam Lawson, and George Russell. Snapshots of
+earlier runs are in `results/sprint_prediction_2026-10-10.md` (Singapore Sprint) and
+`results/podium_prediction_2026-10-04.md` (Bahrain).
 
 ## Prediction output
 
 The table includes pace rank, driver, team, qualifying position, predicted pace
 ratio, and flags for missing qualifying time, qualifying position, or prior form.
 Ties use driver abbreviation for deterministic ordering. No absolute lap-time
-estimate is shown: another circuit's lap time is not a valid Marina Bay scale.
+estimate is shown: another circuit's lap time is not a valid Interlagos scale.
 
 The podium section prints each model's predicted top three for the target, with P(podium)
 where the model has one, and the simulation's P(win), P(podium) and expected position.
@@ -433,11 +452,42 @@ order, Glickman's published volatility example, the hazard model's distance scal
 team shrinkage, the retirement comparison, lap-simulation probabilities, retirements and
 passing, race-grouped inner folds for calibration, the ensembles, every pace model ignoring
 the held-out session's outcome, unseen drivers and teams in the mixed-effects model, and the
-pace comparison reproducing the Ridge validation folds.
+pace comparison reproducing the Ridge validation folds. The OpenF1 checks repeat each
+leakage rule for sessions loaded from OpenF1, on an offline calendar whose event names sort
+in the opposite order to their dates: the frames have the FastF1 columns and values; a race
+target fetches only its qualifying and a sprint target only its sprint qualifying, with the
+target's scored session and anything later refused before any download; later events and
+later seasons are refused; `PriorPace` never includes the row's own session; the imputer
+and scaler are fitted on each fold's earlier sessions only; venue history is fetched only
+from earlier seasons; and missing target qualifying raises while missing training sessions
+are reported and skipped down to the four-session minimum. A schedule check covers the São
+Paulo target (earlier sessions only, wrong date or venue rejected).
 
 ## Data source
 
-[FastF1](https://github.com/theOehrly/Fast-F1) provides official F1 timing data.
+The notebook reads session data from [OpenF1](https://openf1.org) (`DATA_SOURCE = "openf1"`)
+and the calendar from [FastF1](https://github.com/theOehrly/Fast-F1)'s event schedule. In
+November 2026 F1's static timing server, which FastF1 downloads from, began refusing requests
+(HTTP 401), so FastF1 can load only sessions already in `cache/`. For a session it cannot
+download it still returns qualifying results from Jolpica, with different team and driver
+names, which is why the notebook does not mix the two sources. `DATA_SOURCE = "fastf1"`
+reads the same frames through FastF1 if access returns.
+
+The OpenF1 loaders use `collect_award_data.py` for downloads, the cache and lap building.
+Qualifying times and positions come from OpenF1's session result (the best of the three
+segment times), race pace from its laps, the classification from its session result, and the
+grid from each car's last timing position at or before the scheduled start. OpenF1 gives an
+unclassified driver no position; they are ordered by laps completed, with non-starters and
+disqualified drivers last.
+
+Checked on November 15, 2026 against FastF1 where FastF1 still has full data (2026 rounds 1
+and 10, and the 2023 and 2025 São Paulo races): pace ratios, qualifying ratios, finishing
+order and grid were identical. The classification and grid also matched FastF1's results
+for all 25 scored 2026 sessions of rounds 1–19, except the order of three non-starters in
+the Miami sprint. Known differences: Singapore sprint qualifying has different times for
+three back-markers, and the lap-simulation inputs (pit loss, wear, safety cars per lap)
+differ slightly because OpenF1 marks neutralised laps from race-control messages.
+
 This project is for educational and portfolio purposes.
 
 ## Award data
@@ -518,8 +568,8 @@ of that race, since drivers sometimes move teams mid-season.
 Prix, and the winning time with an 80% range.
 
 ```bash
-./.venv/bin/python predict_pit_stop.py [--year 2026] [--event "São Paulo Grand Prix"] [--now ISO]
-./.venv/bin/python predict_pit_stop.py --score    # by hand, after the race
+./.venv/bin/python predict_pit_stop.py [--year 2026] [--event "Las Vegas Grand Prix"] [--now ISO]
+./.venv/bin/python predict_pit_stop.py --score [--event ...]    # by hand, after the race
 ```
 
 It reads `results/awards/dhl_pit_stops_2026.json` and FastF1's cached calendar (offline
@@ -544,10 +594,11 @@ each with an offset drawn from the spread of fitted offsets, give each team's sh
 stops and the median and 10th–90th percentile winning time.
 
 **Challenger (`catboost`).** A classifier on one row per (race, team), with the team and its
-history from strictly earlier races only: win share, recency-weighted win share, share of races
-in the top 10, median rank and median gap to the winner (unlisted counts as rank 11 and the
-cut-off gap), and races since its last win. Settings are fixed (depth 3, 300 iterations,
-`l2_leaf_reg` 10, learning rate 0.05, seed 0), and it writes no `catboost_info/`.
+history from strictly earlier races only: season win share, and recency-weighted (half-life
+8 races) win share, share of races in the top 10, median rank and median gap to the winner
+(unlisted counts as rank 11 and the cut-off gap), plus races since its last win. Settings are
+fixed (depth 3, 300 iterations, `l2_leaf_reg` 10, learning rate 0.05, seed 0), and it writes
+no `catboost_info/`.
 
 **Leakage rules.** Training races are Grands Prix that started before the target, ordered by
 `RaceStartUtc`. Rows for the target or any later race are dropped even when the stops file
@@ -556,34 +607,230 @@ It also refuses to predict once the target has started; pass an earlier `--now` 
 prediction. At least 4 earlier races with stops are needed. The stops must match the hand-kept
 winners file, or the run stops.
 
-**Validation.** Walk-forward over races 5–19 (15 folds): train on the races before each one and
+**Validation.** Walk-forward over races 5–20 (16 folds): train on the races before each one and
 predict it. Baselines are `uniform`, `win_share` (season wins, add-one smoothing) and
 `recent_win_share` (the same with the 8-race half-life). The rule, fixed before running: the
 lower mean log loss of `censored_normal` and `catboost` leads if it also beats
 `recent_win_share`; otherwise the best baseline leads. Ties for the fastest stop sum the tied
 teams' probabilities in the log loss.
 
-Run of 2026-11-08 for the São Paulo Grand Prix (19 training races, 189 stops; 15 folds each):
+Run of 2026-11-15 for the Las Vegas Grand Prix (20 training races, 199 stops; 16 folds each).
+`--event` defaults to the São Paulo Grand Prix, so this run passed
+`--event "Las Vegas Grand Prix"`:
 
 | Model | Log loss | Brier | Top-1 | Winner rank |
 |---|---:|---:|---:|---:|
 | uniform | 2.398 | 0.909 | 9.1% | 6.00 |
-| win_share | 2.328 | 0.903 | 7.8% | 4.53 |
-| recent_win_share | 2.297 | 0.896 | 20.0% | 4.27 |
-| **censored_normal** | 1.937 | 0.845 | 26.7% | 3.53 |
-| catboost | 2.741 | 1.070 | 6.7% | 4.23 |
+| win_share | 2.327 | 0.904 | 7.3% | 4.56 |
+| recent_win_share | 2.295 | 0.896 | 18.8% | 4.31 |
+| **censored_normal** | 1.943 | 0.848 | 25.0% | 3.50 |
+| catboost | 2.573 | 1.020 | 12.5% | 4.06 |
 
 | Winning time | MAE | In 80% range |
 |---|---:|---:|
-| censored_normal | 0.094 s | 93.3% |
-| median of earlier winning times | 0.095 s | 60.0% |
+| censored_normal | 0.091 s | 93.8% |
+| median of earlier winning times | 0.091 s | 62.5% |
 
-`censored_normal` leads. CatBoost does worse than uniform: at most 198 training rows (18 races ×
-11 teams) with 18 winners are too few for it. The time range is too wide (93% coverage for a nominal 80%), and
+`censored_normal` leads. CatBoost does worse than uniform: at most 209 training rows (19 races ×
+11 teams) with 19 winners are too few for it. The time range is too wide (94% coverage for a nominal 80%), and
 its low end falls below every 2026 winning time, because the normal noise is symmetric while
-stop times have a hard floor. With 15 folds every number is noisy. The output also shows a
+stop times have a hard floor. With 16 folds every number is noisy. The output also shows a
 half-life sensitivity table (4, 8, no decay) for information only; the half-life is never
 chosen from it.
+
+**Skewed noise, tested and rejected.** A shifted log-normal Tobit, log(best − F) = team
+strength + race offset + normal noise, was compared with `censored_normal` on the same 16
+folds. The floor F was chosen in each training fold by profile likelihood from a fixed grid
+(0 to 1.85 s); it settled at the top of the grid, 1.85 s, in 14 of the 16 folds. The rule,
+fixed before running: keep it only if its mean 80% interval score (width + 10 × the miss
+outside the range) is lower, its coverage is no further from 80%, its time MAE is at most
+0.005 s worse and its winner log loss at most 0.02 worse. Run of 2026-11-16 (Las Vegas training races):
+
+| Model | Interval score | In 80% range | Time MAE | Log loss |
+|---|---:|---:|---:|---:|
+| **censored_normal** | 0.604 | 93.8% | 0.091 s | 1.943 |
+| shifted log-normal | 0.437 | 81.2% | 0.094 s | 1.984 |
+
+The log-normal range is better calibrated, but it fails the log-loss check (0.042 worse), so
+`censored_normal` stays and its time range remains too wide. The experiment is not part of
+`predict_pit_stop.py`.
+
+The São Paulo prediction of 2026-11-08, scored with `--score` on 2026-11-15: Audi won with
+2.13 s. The predicted time was 2.17 s (80% range 1.86–2.46 s), an error of 0.04 s.
+
+| Model | Log loss | Brier | Winner rank |
+|---|---:|---:|---:|
+| uniform | 2.398 | 0.909 | 6.0 |
+| win_share | 2.303 | 0.924 | 5.0 |
+| recent_win_share | 2.271 | 0.899 | 5.0 |
+| **censored_normal** | 2.026 | 0.895 | 3.0 |
+| catboost | 2.287 | 0.957 | 5.0 |
+
+### Fastest lap
+
+`predict_fastest_lap.py` gives each driver's probability of setting the race's fastest lap and
+a predicted time, across three weather scenarios (dry, wet start then drying, wet).
+
+```bash
+./.venv/bin/python collect_weather.py        # session weather and wet-race history (OpenF1)
+./.venv/bin/python collect_lap_profiles.py   # straights and corners of reference laps (OpenF1 car_data)
+./.venv/bin/python race_forecast.py          # Open-Meteo race forecast -> scenario weights
+./.venv/bin/python predict_fastest_lap.py --event "São Paulo Grand Prix" \
+    --weights-from results/awards/forecast_sao_paulo_2026.json --challengers --lock
+./.venv/bin/python predict_fastest_lap.py --score results/awards/fastest_lap_prediction_2026_sao_paulo.json
+```
+
+A Ridge regression predicts each driver's best race lap relative to the race's fastest, from
+grid position, dry-practice best lap and long-run pace, and shifted season averages. A Monte
+Carlo turns that into P(fastest lap). The drying and wet scenarios mix in a uniform spread
+over likely finishers (λ = 0.5 and 0.8, assumptions: there are too few such 2026 races to fit
+them). The time is the weekend's best dry practice lap times the average fastest-lap ratio of
+earlier races, with a circuit offset for the dry case and wet-race history (2023–2026) for the
+others.
+
+**Straights and corners.** Speed on the straights barely changes between practice and the race;
+the race loses its time in the corners, and more in fast corners than in slow ones.
+`collect_lap_profiles.py` cuts each practice session's best lap and each race's fastest lap into
+100 equal stretches of distance from OpenF1 telemetry (time, speed and full throttle in each).
+The dry time model then splits the reference lap into straights (flat out on the reference
+lap), slow corners and fast corners (below and above 200 km/h, a fixed cut, not tuned), and
+scales each by its own mean fastest-lap / reference ratio from earlier races. Over 15 dry 2026
+races before São Paulo the ratios are 1.014 on the straights, 1.033 in slow corners and 1.077 in
+fast corners. A lap whose speed trace does not match its circuit's (correlation below 0.9) is
+not used: OpenF1's telemetry for the Austrian and Hungarian fastest laps belongs to some other
+time or car, and one Chinese practice lap has no throttle readings. The time model with the
+lowest walk-forward MAE on the folds all candidates scored is used. CatBoost and a conditional logit are challengers; one replaces Ridge only if its log
+loss is lower and a bootstrap over races excludes zero.
+
+**Nested tuning.** The Monte Carlo noise σ (grid 0.002–0.03) and the choice of the circuit
+offset are tuned by nested walk-forward. Each fold is scored at the σ, and with the offset
+choice, that the folds strictly before it select. Each earlier fold was trained only on races
+before itself, so a fold's settings never see its own result. The first fold has nothing
+earlier to tune on and is left out, so at least six dry training races are needed. The target
+uses the σ and offset choice that all folds select, the same method as before.
+
+Replay of the São Paulo Grand Prix prediction on 2026-11-16 with the current code
+(`--now 2026-11-08T08:23:36Z --challengers --no-write`; 18 dry training races, 13 nested folds):
+
+| Model | Log loss | Brier | Top-1 | Setter rank |
+|---|---:|---:|---:|---:|
+| **ridge** (no QualiRatio, used; σ 0.006) | 2.124 | 0.917 | 23% | 3.1 |
+| ridge with QualiRatio (dry Q only) | 2.025 | 0.849 | 38% | 2.7 |
+| catboost | 1.964 | 0.884 | 15% | 3.2 |
+| clogit | 2.060 | 0.906 | 8% | 3.2 |
+| season leader | 2.801 | 0.921 | 31% | 8.6 |
+| pole | 2.801 | 0.921 | 31% | 8.6 |
+| best long run | 3.269 | 1.068 | 15% | 10.3 |
+
+Neither challenger beat Ridge reliably (CatBoost −0.160, 95% CI −0.666 to +0.367). Before
+nesting, the same replay gave Ridge 1.881 over 14 folds, with σ tuned on the folds it scored.
+The saved prediction of 2026-11-08 reported 1.865: it was made before later fixes to the
+inputs (the wet-session threshold and the replay cut-offs). The replay's σ, offset choice and
+dry probabilities are the same with and without nesting.
+
+Time MAE on the same 13 dry folds:
+
+| Time model | MAE |
+|---|---:|
+| ref × mean ratio + circuit offset (used) | 0.891 s |
+| ref straights + slow / fast corner ratios | 0.903 s |
+| pole × mean ratio | 0.932 s |
+| ref × mean ratio | 1.015 s |
+| model chosen on earlier folds (nested) | 1.126 s |
+
+The straight / corner model fixes the plain ratio's misses at long-straight circuits (Spa
++0.46 → −0.32 s, Silverstone +0.40 → −0.06 s, Monza +1.37 → +0.72 s) without the offset's
+Belgian miss (−3.05 s), but does worse at Monaco and Baku, and overall it ties the offset. On
+São Paulo itself it would have said 1:12.634 against the actual 1:12.689 (the offset model:
+1:12.293). The nested choice did worse than any fixed choice: the lead changes between the two
+close models from fold to fold, and in each of the last four folds (Baku, Singapore, Austin,
+Mexico City) it picked the one of the two that did worse there. Before the straight / corner model was added it was 1.025 s. The target uses the offset
+because it has the lower MAE over all folds, but its 0.891 s is optimistic; the nested 1.126 s is
+the honest estimate of the procedure. With 13 races every number is noisy.
+
+Scored with `--score` on 2026-11-15: Kimi Antonelli (ANT) set the fastest lap, 1:12.689, and
+was the top pick in every scenario. The first row is the default output file; the second is
+`fastest_lap_prediction_2026_sao_paulo_1530.json`, made from the 15:30 UTC forecast.
+
+| Prediction | P(ANT), forecast-weighted | Log loss | Brier | Weighted time median | Error |
+|---|---:|---:|---:|---:|---:|
+| 08:23 UTC forecast | 19.9% | 1.615 | 0.707 | 1:13.238 | −0.549 s |
+| 15:30 UTC forecast | 13.6% | 1.996 | 0.794 | 1:13.307 | −0.618 s |
+
+By scenario, both files gave ANT 29.2% dry (log loss 1.233), 17.2% drying (1.759) and 10.1%
+wet (2.297). The dry time median was 1:12.257 (error +0.432 s, inside the 10–90 range), the
+drying one 1:13.835 (−1.146 s, outside) and the wet one 1:14.126 (−1.437 s, inside).
+
+### UNCHAINED RaceWeek picks
+
+`predict_unchained.py` fills a card for the free
+[UNCHAINED RaceWeek](https://unchainedmediainc.com/game2) predictor game: top five, pole,
+fastest lap, biggest gainer and loser, lap-1 shaker, Q1 basement, constructor P1–P3, fastest
+pit stop, efficient duo, Caddy vs Audi and the first team to retire a car. Picks lock when
+qualifying starts, so the script works from before that point.
+
+```bash
+./.venv/bin/python collect_unchained_data.py   # each Grand Prix's outcome per category
+./.venv/bin/python predict_unchained.py --event "Las Vegas Grand Prix"
+./.venv/bin/python predict_unchained.py --backtest
+./.venv/bin/python predict_unchained.py --score results/unchained/picks_2026_las_vegas.json
+```
+
+`collect_unchained_data.py` writes `results/unchained/outcomes_2026.json` from Jolpica
+(classification, qualifying, standings), OpenF1 (opening-lap overtakes, retirement order) and
+the DHL pit-stop file. The predictor trains only on Grands Prix that started before the
+target's lock (the earlier of qualifying and sprint qualifying) and never loads the target's
+qualifying, sprint or race; of the target weekend it may use only practice sessions that
+began before the lock. It simulates 20,000 weekends jointly (qualifying order, race order,
+retirements, opening-lap overtakes, fastest lap, pit stop), so linked categories and the
+combo bonuses are scored together, then chooses the card with the highest expected game
+points. Model settings (form half-life 8 races, shrinkage priors) were fixed before the
+backtest and not tuned on it.
+
+The game page leaves some rules open. The readings used are printed in every output:
+constructor P1–P3 are teams ranked by that Grand Prix's points; efficient duo pays a flat 15;
+a first-DNF pick in a race with no retirement is a miss (−2); ties pay every tied pick.
+
+Walk-forward backtest of 2026-11-15, races 5–20 (16 folds), against a baseline that reads
+every pick off the championship tables as they stood before the race:
+
+| | Model | Baseline |
+|---|---:|---:|
+| Total points | 639 | 506 |
+| Mean per race | 39.9 | 31.6 |
+
+Mean difference +8.3 points per race (95% bootstrap interval +2.6 to +14.6); the model scored
+more in 12 races, fewer in 3 and the same in 1. Its own expected score averaged 40.3.
+
+| Category | Model | Baseline |
+|---|---:|---:|
+| Top 5 | 265 | 210 |
+| Pole position | 30 | 24 |
+| Fastest lap | 30 | 30 |
+| Biggest gainer | 0 | 20 |
+| Biggest loser | 0 | 10 |
+| Lap 1 shaker | 21 | 7 |
+| Q1 basement | 63 | 28 |
+| Constructors P1–P3 | 68 | 62 |
+| Fastest pit stop | 16 | 16 |
+| Efficient duo | 60 | 45 |
+| Caddy vs Audi | 62 | 45 |
+| First DNF (team) | 8 | −2 |
+| Clean sweep bonus | 10 | 5 |
+| Grid oracle bonus | 6 | 6 |
+| Pit-wall master bonus | 0 | 0 |
+
+Limits: the model never hit biggest gainer or biggest loser in 16 races, where the baseline's
+fixed picks scored 30 points between them; 16 races is a small sample and the interval is
+wide; grid penalties are not modelled; the entry list is the latest earlier race's, so a
+one-race stand-in is assumed to race again; and the open rule readings above change the scores
+if the game reads them differently.
+
+Las Vegas card of 2026-11-16 09:55 UTC (20 training races, no practice yet, expected 36.6
+points): top five ANT, VER, RUS, LEC, HAM; pole and fastest lap ANT; gainer BOR; loser RUS;
+lap-1 shaker SAI; Q1 basement BOT; constructors Mercedes, Ferrari, McLaren; pit stop and
+efficient duo Mercedes; Caddy vs Audi HUL, BOR, PER, BOT; first DNF Aston Martin. Rerun it
+after FP3 and before qualifying to include practice.
 
 ## Local live dashboard
 
