@@ -1,0 +1,1270 @@
+{
+ "generated_at": "2026-11-08T15:31:08Z",
+ "locked": true,
+ "year": 2026,
+ "event": "São Paulo Grand Prix",
+ "round": 20,
+ "race_start_utc": "2026-11-08T17:00:00Z",
+ "inputs": {
+  "results/awards/fastest_laps_2026.json": "9cf6cbee0db3041f4076699692df7d1e662a58c60d6aa968235ecde32f7279d8",
+  "results/awards/weekend_sessions_2026.json": "b4e493c2049c04343b203eec59dbe5d8c29f3eb787f54ac42eb7d611818550d3",
+  "results/awards/session_weather_2026.json": "00f0b2fca1163a93208923bfb2216362a26423036f2cf6dc9b913618b51379d0",
+  "results/awards/wet_race_history.json": "070e1439e648411476e4889372e09592066a7a2481247bc5911f08b8954cefec",
+  "cache/jolpica/2026_json_limit_100.json": "f4072121b88d8bdfc0c99296c333fe2d37670fac054ca0767cee3301dfc50f3d",
+  "cache/jolpica/2026_1_qualifying_json_limit_100.json": "df4b172675259fec711ed5ee673cd8fdc3eff7a67b7b91faa8f15962f5b6533d",
+  "cache/jolpica/2026_1_results_json_limit_100.json": "e296c6c56a863ec2fcc2b97808be7f1d8b6dbe3fcc469aca58a8e384e8146d3f",
+  "cache/jolpica/2026_2_qualifying_json_limit_100.json": "d07c11ec2901117ecba7644e1996b191388ead96e5409fbf099b0871e1a87342",
+  "cache/jolpica/2026_2_results_json_limit_100.json": "2df10c5637173ffba472e0922b1cb45bc06a0dc40aaf34fed2d2059600d7176c",
+  "cache/jolpica/2026_3_qualifying_json_limit_100.json": "5692ad82265d2c7b9d44fcb8bb2ffc853cfbade7198bc8451458320c7f2b373d",
+  "cache/jolpica/2026_3_results_json_limit_100.json": "ebed05c93c1f1640bcd51a8841eca5b16426b26c40d457825dc796177aff7474",
+  "cache/jolpica/2026_4_qualifying_json_limit_100.json": "3e7c53b01f205c80644722bf09ba9ff07efbcf967c432246bc460431816655dc",
+  "cache/jolpica/2026_4_results_json_limit_100.json": "1272a545ed446192642d5caf8e8d571de5a9cdf7618bbd5cf2017146bcba2762",
+  "cache/jolpica/2026_5_qualifying_json_limit_100.json": "c8d4da6f87ecc4889da6598b9de69d524ca85eecd4616686dd91fb825602aa32",
+  "cache/jolpica/2026_5_results_json_limit_100.json": "fed026457c5a3d715f92a353708c4e0936b0e47363675a65ac560fe60390a136",
+  "cache/jolpica/2026_6_qualifying_json_limit_100.json": "d818f32c320aee5801a39a6623f42ba9989f6f5de98cac0c0d8ae31218594b9d",
+  "cache/jolpica/2026_6_results_json_limit_100.json": "0244c83b667b740c360ebfb3d55edbbced1c72b33300e6e6008e2b01e7dbf34c",
+  "cache/jolpica/2026_7_qualifying_json_limit_100.json": "eee93f623e61fc79e2a8348f9a8a462429a7af745f80aad8ec81fb88de910755",
+  "cache/jolpica/2026_7_results_json_limit_100.json": "f454d5077ccfa369d9d98669bcfc8a42baea0e034a09dd13a095d9340956285d",
+  "cache/jolpica/2026_8_qualifying_json_limit_100.json": "1a481ccddefd3f76c51287f563db0e199b54d8680ef468c28b8d2b38b83d2ce8",
+  "cache/jolpica/2026_8_results_json_limit_100.json": "902b46b8face4523d3173bf0e11ddde42df90361c8226ec9468fd7e0bae2cad2",
+  "cache/jolpica/2026_9_qualifying_json_limit_100.json": "87b4b11794020bbe4eca87ee2ea7830dd2db61c243fb7c2c2773df3a380ec32f",
+  "cache/jolpica/2026_9_results_json_limit_100.json": "002c71b0f181bf1eae9d74093e866bdbac33770ff9434168131e5467be3afbfa",
+  "cache/jolpica/2026_10_qualifying_json_limit_100.json": "2d0bfde5ec4dd4e67b6473e73dea0a553b5049f221055ab7d8c6e10a71b46941",
+  "cache/jolpica/2026_10_results_json_limit_100.json": "08a45d95a0cee28d519b33bde03ccf1c407dc82273b20a96ac22caa1c61f5ecf",
+  "cache/jolpica/2026_11_qualifying_json_limit_100.json": "334550c761369fe9c0f97160089501a71e54ccaa30083f9349bf72de730bf917",
+  "cache/jolpica/2026_11_results_json_limit_100.json": "180d1b52fc5dbeb1f2625528f959fd2d5a22ee7e36bfed8aa4970f9b00ed45b2",
+  "cache/jolpica/2026_12_qualifying_json_limit_100.json": "ddd128a1cb69ca3a81a9a7e7509b8c7eb408828c6934b19744d8fb3cceebd23f",
+  "cache/jolpica/2026_12_results_json_limit_100.json": "627b170a597d437f6f7f0c74dd675d61be0348b07e3b2f65dc92e78445fdde08",
+  "cache/jolpica/2026_13_qualifying_json_limit_100.json": "ebc16ec1a3af00986a3c77f59e3bcf4a08e7f728768220adeb62883da117cd51",
+  "cache/jolpica/2026_13_results_json_limit_100.json": "4ea6a627959733a289386314bc1b184c5c0bed3f9af9de376fc6a425e723accb",
+  "cache/jolpica/2026_14_qualifying_json_limit_100.json": "de89a722b934c9c3a169fb45963df8619ac67dcfac6e04da11cbc57118170444",
+  "cache/jolpica/2026_14_results_json_limit_100.json": "3354b6756ac4cfb2164e4a867277573922d36327636258bc828bcee0b2ef5a1d",
+  "cache/jolpica/2026_15_qualifying_json_limit_100.json": "5c8f06c1fce135a3731fd9f94f6be73e191ea4d1c1acb739a43910b8b65678a1",
+  "cache/jolpica/2026_15_results_json_limit_100.json": "fc96a3619d3887176db8ea4f23425175c3fd049d0bbd61d5065af7e501569d07",
+  "cache/jolpica/2026_16_qualifying_json_limit_100.json": "29193995eab5c1c7909380fb19c33dbaa8d8fa32837b0678df463fd2c1f241cb",
+  "cache/jolpica/2026_16_results_json_limit_100.json": "6b31aaeb95c956e86239955f822a27c6a0c77f853ef98ab8236fffd19490af3e",
+  "cache/jolpica/2026_17_qualifying_json_limit_100.json": "1275dfbf26ff7b68703f1fb04071fb2044f414068b2098b829fbe3f7b2ace8e8",
+  "cache/jolpica/2026_17_results_json_limit_100.json": "e092e0a956fdac48fb831ca3f299c3b4cdc9a1eeaf7228695dfe7c3bd4a3b51b",
+  "cache/jolpica/2026_18_qualifying_json_limit_100.json": "75fd9dcaf7ad833e2871db2b1e569c845a1839629b1c525b8438d5c47a64e072",
+  "cache/jolpica/2026_18_results_json_limit_100.json": "cbe3f05977601082b9bd0ffe4ce69220ef4d9d81100a28fd6fb01ff802c4e770",
+  "cache/jolpica/2026_19_qualifying_json_limit_100.json": "0a33d7c5c5344e1f8a9ba12512accca75390588de60717b335c7bc49e5be4126",
+  "cache/jolpica/2026_19_results_json_limit_100.json": "bbfcf105b524d5f03134c228af370aee0f6c8c66f647f4a8d144ee169c934993",
+  "cache/jolpica/2026_20_qualifying_json_limit_100.json": "a84519daab22b54e48aedb60d03435fa3db9dbf23f296d76a90ab7a2555cb5d9",
+  "cache/jolpica/2023_fastest_1_results_json_limit_100.json": "05cfa69f4b23c7f65d250c2b682a6caf8de4073f3606e17db2b6420c7696182f",
+  "cache/jolpica/2023_qualifying_1_json_limit_100.json": "61f909671477cc79c14eb19afd24ce9262b05f7a39b9a5d7e7f0b036f721189e",
+  "cache/jolpica/2024_fastest_1_results_json_limit_100.json": "dbe4f3f80de7b9a3198ff61ce3ec5a8dc4294276e3428251dd4651458c06ec82",
+  "cache/jolpica/2024_qualifying_1_json_limit_100.json": "96bff798a5540f78478d865bff321649981581f8a50e02fa2e031e6f7056b1e6",
+  "cache/jolpica/2025_fastest_1_results_json_limit_100.json": "c61d6835385c43a0d34b6611390bb65a146d18f7e03cdf1216c18f666d076a1f",
+  "cache/jolpica/2025_qualifying_1_json_limit_100.json": "ab9e74419e69089d2473e7125caf4c3739b58d93efc6ba710f5c10d0fe3204ad",
+  "results/awards/forecast_sao_paulo_2026_1530.json": "07b807b2981c72e8a05e193fa5bb0c7f1d6500f6d2807fa88b0ccfe7fc6fff93"
+ },
+ "weights": {
+  "dry": 0.184643,
+  "drying": 0.0,
+  "wet": 0.815357,
+  "source": "results/awards/forecast_sao_paulo_2026_1530.json",
+  "fetched_at": "2026-11-08T15:31:07.697181+00:00"
+ },
+ "model": {
+  "name": "ridge",
+  "reason": "ridge: no challenger beat it with a bootstrap CI below 0",
+  "features": [
+   "GridRank",
+   "PracticeBestRatio",
+   "LongRunRatio",
+   "LongRunDegPerLap",
+   "PriorRaceLapRatio",
+   "PriorTeamRaceLapRatio",
+   "PriorDnfRate"
+  ],
+  "target_qualifying_wet": true,
+  "sigma": 0.006,
+  "draws": 20000,
+  "seed": 0,
+  "lambdas": {
+   "drying": {
+    "value": 0.5,
+    "source": "assumption (0 earlier 2026 drying races, 3 needed to fit it)"
+   },
+   "wet": {
+    "value": 0.8,
+    "source": "assumption (1 earlier 2026 wet races, 3 needed to fit it)"
+   }
+  }
+ },
+ "probabilities": {
+  "ANT": {
+   "team": "Mercedes",
+   "grid": 3.0,
+   "predicted_ratio": 1.004814,
+   "prior_dnf_rate": 0.08453,
+   "dry": 0.29155,
+   "drying": 0.172181,
+   "wet": 0.10056,
+   "total": 0.135825
+  },
+  "RUS": {
+   "team": "Mercedes",
+   "grid": 2.0,
+   "predicted_ratio": 1.00548,
+   "prior_dnf_rate": 0.167863,
+   "dry": 0.22325,
+   "drying": 0.135627,
+   "wet": 0.083054,
+   "total": 0.10894
+  },
+  "NOR": {
+   "team": "McLaren",
+   "grid": 1.0,
+   "predicted_ratio": 1.005589,
+   "prior_dnf_rate": 0.20953,
+   "dry": 0.2029,
+   "drying": 0.124251,
+   "wet": 0.077061,
+   "total": 0.100296
+  },
+  "LEC": {
+   "team": "Ferrari",
+   "grid": 4.0,
+   "predicted_ratio": 1.007508,
+   "prior_dnf_rate": 0.167863,
+   "dry": 0.1376,
+   "drying": 0.092802,
+   "wet": 0.065924,
+   "total": 0.079158
+  },
+  "HAD": {
+   "team": "Red Bull Racing",
+   "grid": 7.0,
+   "predicted_ratio": 1.011371,
+   "prior_dnf_rate": 0.144224,
+   "dry": 0.0493,
+   "drying": 0.049334,
+   "wet": 0.049355,
+   "total": 0.049345
+  },
+  "HAM": {
+   "team": "Ferrari",
+   "grid": 11.0,
+   "predicted_ratio": 1.013401,
+   "prior_dnf_rate": 0.08453,
+   "dry": 0.03,
+   "drying": 0.041406,
+   "wet": 0.04825,
+   "total": 0.04488
+  },
+  "LAW": {
+   "team": "Racing Bulls",
+   "grid": 5.0,
+   "predicted_ratio": 1.014853,
+   "prior_dnf_rate": 0.08453,
+   "dry": 0.0158,
+   "drying": 0.034306,
+   "wet": 0.04541,
+   "total": 0.039943
+  },
+  "PIA": {
+   "team": "McLaren",
+   "grid": 12.0,
+   "predicted_ratio": 1.014967,
+   "prior_dnf_rate": 0.167863,
+   "dry": 0.01675,
+   "drying": 0.032377,
+   "wet": 0.041754,
+   "total": 0.037137
+  },
+  "HUL": {
+   "team": "Audi",
+   "grid": 6.0,
+   "predicted_ratio": 1.014461,
+   "prior_dnf_rate": 0.20953,
+   "dry": 0.01695,
+   "drying": 0.031276,
+   "wet": 0.039871,
+   "total": 0.035639
+  },
+  "VER": {
+   "team": "Red Bull Racing",
+   "grid": 16.0,
+   "predicted_ratio": 1.015633,
+   "prior_dnf_rate": 0.20953,
+   "dry": 0.0115,
+   "drying": 0.028551,
+   "wet": 0.038781,
+   "total": 0.033744
+  },
+  "LIN": {
+   "team": "Racing Bulls",
+   "grid": 14.0,
+   "predicted_ratio": 1.021379,
+   "prior_dnf_rate": 0.126196,
+   "dry": 0.0011,
+   "drying": 0.025754,
+   "wet": 0.040547,
+   "total": 0.033263
+  },
+  "GAS": {
+   "team": "Alpine",
+   "grid": 18.0,
+   "predicted_ratio": 1.025289,
+   "prior_dnf_rate": 0.126196,
+   "dry": 5e-05,
+   "drying": 0.025229,
+   "wet": 0.040337,
+   "total": 0.032898
+  },
+  "BOR": {
+   "team": "Audi",
+   "grid": 22.0,
+   "predicted_ratio": 1.027352,
+   "prior_dnf_rate": 0.126196,
+   "dry": 5e-05,
+   "drying": 0.025229,
+   "wet": 0.040337,
+   "total": 0.032898
+  },
+  "COL": {
+   "team": "Alpine",
+   "grid": 17.0,
+   "predicted_ratio": 1.024099,
+   "prior_dnf_rate": 0.167863,
+   "dry": 0.0002,
+   "drying": 0.024102,
+   "wet": 0.038444,
+   "total": 0.031382
+  },
+  "SAI": {
+   "team": "Williams",
+   "grid": 15.0,
+   "predicted_ratio": 1.028078,
+   "prior_dnf_rate": 0.167863,
+   "dry": 5e-05,
+   "drying": 0.024027,
+   "wet": 0.038414,
+   "total": 0.03133
+  },
+  "null": {
+   "team": "Haas F1 Team",
+   "grid": 13.0,
+   "predicted_ratio": 1.024285,
+   "prior_dnf_rate": 0.205742,
+   "dry": 0.00025,
+   "drying": 0.023035,
+   "wet": 0.036706,
+   "total": 0.029974
+  },
+  "PER": {
+   "team": "Cadillac",
+   "grid": 21.0,
+   "predicted_ratio": 1.037508,
+   "prior_dnf_rate": 0.251196,
+   "dry": 0.0,
+   "drying": 0.021599,
+   "wet": 0.034558,
+   "total": 0.028177
+  },
+  "BEA": {
+   "team": "Haas F1 Team",
+   "grid": 8.0,
+   "predicted_ratio": 1.019989,
+   "prior_dnf_rate": 0.292863,
+   "dry": 0.00205,
+   "drying": 0.021422,
+   "wet": 0.033045,
+   "total": 0.027322
+  },
+  "ALB": {
+   "team": "Williams",
+   "grid": 10.0,
+   "predicted_ratio": 1.023941,
+   "prior_dnf_rate": 0.33453,
+   "dry": 0.00055,
+   "drying": 0.01947,
+   "wet": 0.030822,
+   "total": 0.025233
+  },
+  "ALO": {
+   "team": "Aston Martin",
+   "grid": 9.0,
+   "predicted_ratio": 1.026958,
+   "prior_dnf_rate": 0.33453,
+   "dry": 0.0001,
+   "drying": 0.019245,
+   "wet": 0.030732,
+   "total": 0.025076
+  },
+  "BOT": {
+   "team": "Cadillac",
+   "grid": 20.0,
+   "predicted_ratio": 1.035942,
+   "prior_dnf_rate": 0.45953,
+   "dry": 0.0,
+   "drying": 0.015589,
+   "wet": 0.024943,
+   "total": 0.020338
+  },
+  "STR": {
+   "team": "Aston Martin",
+   "grid": 19.0,
+   "predicted_ratio": 1.037361,
+   "prior_dnf_rate": 0.542863,
+   "dry": 0.0,
+   "drying": 0.013186,
+   "wet": 0.021097,
+   "total": 0.017202
+  }
+ },
+ "time": {
+  "reference": {
+   "seconds": 70.763,
+   "session": "FP2",
+   "driver": "ANT"
+  },
+  "model": "ref x mean ratio + venue",
+  "venue_offset": -0.007112,
+  "venue_offset_used": true,
+  "dry": {
+   "point": 72.292532,
+   "q10": 70.994552,
+   "q50": 72.256642,
+   "q90": 73.606145,
+   "source": "ref x mean ratio + venue: mean of 18 earlier dry FL / best dry practice ratios, venue offset -0.0071"
+  },
+  "drying": {
+   "point": 74.042492,
+   "q10": 73.828029,
+   "q50": 73.834822,
+   "q90": 74.341052,
+   "source": "3 drying races"
+  },
+  "wet": {
+   "point": 75.515632,
+   "q10": 72.623818,
+   "q50": 74.125734,
+   "q90": 79.994936,
+   "source": "6 wet races"
+  },
+  "weighted": {
+   "q10": 71.979763,
+   "q50": 73.306934,
+   "q90": 81.417088
+  }
+ },
+ "walk_forward": {
+  "probability": [
+   {
+    "Model": "ridge",
+    "Folds": 14,
+    "Sigma": 0.006,
+    "LogLoss": 1.864617,
+    "Brier": 0.85697,
+    "Top1": 0.214286,
+    "SetterRank": 2.928571,
+    "PSetter": 0.177729
+   },
+   {
+    "Model": "ridge_with_quali",
+    "Folds": 14,
+    "Sigma": 0.004,
+    "LogLoss": 1.805997,
+    "Brier": 0.840914,
+    "Top1": 0.285714,
+    "SetterRank": 2.714286,
+    "PSetter": 0.195786
+   },
+   {
+    "Model": "pole",
+    "Folds": 14,
+    "Sigma": null,
+    "LogLoss": 2.867806,
+    "Brier": 0.942177,
+    "Top1": 0.285714,
+    "SetterRank": 8.857143,
+    "PSetter": 0.159864
+   },
+   {
+    "Model": "best_long_run",
+    "Folds": 14,
+    "Sigma": null,
+    "LogLoss": 3.302738,
+    "Brier": 1.078231,
+    "Top1": 0.142857,
+    "SetterRank": 10.428571,
+    "PSetter": 0.091837
+   },
+   {
+    "Model": "season_leader",
+    "Folds": 14,
+    "Sigma": null,
+    "LogLoss": 2.65034,
+    "Brier": 0.87415,
+    "Top1": 0.357143,
+    "SetterRank": 8.071429,
+    "PSetter": 0.193878
+   },
+   {
+    "Model": "catboost",
+    "Folds": 14,
+    "Sigma": 0.004,
+    "LogLoss": 1.808956,
+    "Brier": 0.833905,
+    "Top1": 0.285714,
+    "SetterRank": 3.214286,
+    "PSetter": 0.187261
+   },
+   {
+    "Model": "clogit",
+    "Folds": 14,
+    "Sigma": null,
+    "LogLoss": 2.022375,
+    "Brier": 0.884435,
+    "Top1": 0.071429,
+    "SetterRank": 3.0,
+    "PSetter": 0.154067
+   }
+  ],
+  "bootstrap": [
+   {
+    "Model": "catboost",
+    "Races": 14,
+    "MeanDiff": -0.055661,
+    "Low": -0.30724,
+    "High": 0.200642
+   },
+   {
+    "Model": "clogit",
+    "Races": 14,
+    "MeanDiff": 0.157757,
+    "Low": -0.179266,
+    "High": 0.518617
+   }
+  ],
+  "time": [
+   {
+    "Model": "ref x mean ratio",
+    "Folds": 14,
+    "MAE": 1.053272
+   },
+   {
+    "Model": "ref x mean ratio + venue",
+    "Folds": 14,
+    "MAE": 0.910188
+   },
+   {
+    "Model": "pole x mean ratio",
+    "Folds": 14,
+    "MAE": 0.96607
+   }
+  ],
+  "folds": [
+   {
+    "Model": "ridge",
+    "RaceId": "Canadian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.3484,
+    "LogLoss": 1.054404
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Monaco Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.2596,
+    "LogLoss": 1.348613
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Barcelona Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.18375,
+    "LogLoss": 1.694179
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Austrian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.0925,
+    "LogLoss": 2.380547
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "British Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.3052,
+    "LogLoss": 1.186788
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Belgian Grand Prix",
+    "Setter": "NOR",
+    "Pick": "ANT",
+    "PSetter": 0.1634,
+    "LogLoss": 1.811554
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Hungarian Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.18315,
+    "LogLoss": 1.69745
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Dutch Grand Prix",
+    "Setter": "LEC",
+    "Pick": "RUS",
+    "PSetter": 0.03695,
+    "LogLoss": 3.29819
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Italian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.0845,
+    "LogLoss": 2.471004
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Spanish Grand Prix",
+    "Setter": "RUS",
+    "Pick": "NOR",
+    "PSetter": 0.10005,
+    "LogLoss": 2.302085
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Azerbaijan Grand Prix",
+    "Setter": "RUS",
+    "Pick": "LEC",
+    "PSetter": 0.211,
+    "LogLoss": 1.555897
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Singapore Grand Prix",
+    "Setter": "LEC",
+    "Pick": "LEC",
+    "PSetter": 0.2165,
+    "LogLoss": 1.530165
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "United States Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.14745,
+    "LogLoss": 1.914266
+   },
+   {
+    "Model": "ridge",
+    "RaceId": "Mexico City Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.15575,
+    "LogLoss": 1.859503
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Canadian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.38235,
+    "LogLoss": 0.961419
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Monaco Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.29915,
+    "LogLoss": 1.20681
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Barcelona Grand Prix",
+    "Setter": "HAM",
+    "Pick": "RUS",
+    "PSetter": 0.2023,
+    "LogLoss": 1.598004
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Austrian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.07185,
+    "LogLoss": 2.633175
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "British Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.32365,
+    "LogLoss": 1.128093
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Belgian Grand Prix",
+    "Setter": "NOR",
+    "Pick": "ANT",
+    "PSetter": 0.1585,
+    "LogLoss": 1.842001
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Hungarian Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.1835,
+    "LogLoss": 1.695541
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Dutch Grand Prix",
+    "Setter": "LEC",
+    "Pick": "NOR",
+    "PSetter": 0.02915,
+    "LogLoss": 3.5353
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Italian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.15705,
+    "LogLoss": 1.851191
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Spanish Grand Prix",
+    "Setter": "RUS",
+    "Pick": "NOR",
+    "PSetter": 0.0969,
+    "LogLoss": 2.334076
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Azerbaijan Grand Prix",
+    "Setter": "RUS",
+    "Pick": "RUS",
+    "PSetter": 0.31685,
+    "LogLoss": 1.149327
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Singapore Grand Prix",
+    "Setter": "LEC",
+    "Pick": "LEC",
+    "PSetter": 0.22895,
+    "LogLoss": 1.474252
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "United States Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.16495,
+    "LogLoss": 1.802113
+   },
+   {
+    "Model": "ridge_with_quali",
+    "RaceId": "Mexico City Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.12585,
+    "LogLoss": 2.072665
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Canadian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Monaco Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Barcelona Grand Prix",
+    "Setter": "HAM",
+    "Pick": "RUS",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Austrian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "British Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Belgian Grand Prix",
+    "Setter": "NOR",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Hungarian Grand Prix",
+    "Setter": "LEC",
+    "Pick": "NOR",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Dutch Grand Prix",
+    "Setter": "LEC",
+    "Pick": "NOR",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Italian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "GAS",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Spanish Grand Prix",
+    "Setter": "RUS",
+    "Pick": "NOR",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Azerbaijan Grand Prix",
+    "Setter": "RUS",
+    "Pick": "RUS",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Singapore Grand Prix",
+    "Setter": "LEC",
+    "Pick": "VER",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "United States Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "pole",
+    "RaceId": "Mexico City Grand Prix",
+    "Setter": "HAM",
+    "Pick": "HAM",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Canadian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "LEC",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Monaco Grand Prix",
+    "Setter": "ANT",
+    "Pick": "GAS",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Barcelona Grand Prix",
+    "Setter": "HAM",
+    "Pick": "SAI",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Austrian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "PIA",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "British Grand Prix",
+    "Setter": "ANT",
+    "Pick": "LEC",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Belgian Grand Prix",
+    "Setter": "NOR",
+    "Pick": "VER",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Hungarian Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Dutch Grand Prix",
+    "Setter": "LEC",
+    "Pick": "VER",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Italian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "GAS",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Spanish Grand Prix",
+    "Setter": "RUS",
+    "Pick": "LEC",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Azerbaijan Grand Prix",
+    "Setter": "RUS",
+    "Pick": "RUS",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Singapore Grand Prix",
+    "Setter": "LEC",
+    "Pick": "GAS",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "United States Grand Prix",
+    "Setter": "LEC",
+    "Pick": "LEC",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "best_long_run",
+    "RaceId": "Mexico City Grand Prix",
+    "Setter": "HAM",
+    "Pick": "LEC",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Canadian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Monaco Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Barcelona Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Austrian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "British Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Belgian Grand Prix",
+    "Setter": "NOR",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Hungarian Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Dutch Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Italian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.5,
+    "LogLoss": 0.693147
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Spanish Grand Prix",
+    "Setter": "RUS",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Azerbaijan Grand Prix",
+    "Setter": "RUS",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Singapore Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "United States Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "season_leader",
+    "RaceId": "Mexico City Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.02381,
+    "LogLoss": 3.73767
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Canadian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.40665,
+    "LogLoss": 0.899802
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Monaco Grand Prix",
+    "Setter": "ANT",
+    "Pick": "LEC",
+    "PSetter": 0.12735,
+    "LogLoss": 2.060816
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Barcelona Grand Prix",
+    "Setter": "HAM",
+    "Pick": "RUS",
+    "PSetter": 0.1354,
+    "LogLoss": 1.999522
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Austrian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.0835,
+    "LogLoss": 2.482909
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "British Grand Prix",
+    "Setter": "ANT",
+    "Pick": "HAM",
+    "PSetter": 0.23,
+    "LogLoss": 1.469676
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Belgian Grand Prix",
+    "Setter": "NOR",
+    "Pick": "ANT",
+    "PSetter": 0.1702,
+    "LogLoss": 1.770781
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Hungarian Grand Prix",
+    "Setter": "LEC",
+    "Pick": "LEC",
+    "PSetter": 0.2133,
+    "LogLoss": 1.545056
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Dutch Grand Prix",
+    "Setter": "LEC",
+    "Pick": "RUS",
+    "PSetter": 0.07295,
+    "LogLoss": 2.617981
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Italian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.23555,
+    "LogLoss": 1.445832
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Spanish Grand Prix",
+    "Setter": "RUS",
+    "Pick": "ANT",
+    "PSetter": 0.1808,
+    "LogLoss": 1.710364
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Azerbaijan Grand Prix",
+    "Setter": "RUS",
+    "Pick": "HAM",
+    "PSetter": 0.31985,
+    "LogLoss": 1.139903
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Singapore Grand Prix",
+    "Setter": "LEC",
+    "Pick": "LEC",
+    "PSetter": 0.25165,
+    "LogLoss": 1.379716
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "United States Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.13255,
+    "LogLoss": 2.020795
+   },
+   {
+    "Model": "catboost",
+    "RaceId": "Mexico City Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.0619,
+    "LogLoss": 2.782235
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Canadian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "LEC",
+    "PSetter": 0.213084,
+    "LogLoss": 1.54607
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Monaco Grand Prix",
+    "Setter": "ANT",
+    "Pick": "HAM",
+    "PSetter": 0.06487,
+    "LogLoss": 2.735368
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Barcelona Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.134181,
+    "LogLoss": 2.008568
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Austrian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.198532,
+    "LogLoss": 1.616807
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "British Grand Prix",
+    "Setter": "ANT",
+    "Pick": "ANT",
+    "PSetter": 0.393702,
+    "LogLoss": 0.932162
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Belgian Grand Prix",
+    "Setter": "NOR",
+    "Pick": "ANT",
+    "PSetter": 0.035525,
+    "LogLoss": 3.337525
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Hungarian Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.13814,
+    "LogLoss": 1.979488
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Dutch Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.066382,
+    "LogLoss": 2.712329
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Italian Grand Prix",
+    "Setter": "ANT",
+    "Pick": "RUS",
+    "PSetter": 0.194638,
+    "LogLoss": 1.636613
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Spanish Grand Prix",
+    "Setter": "RUS",
+    "Pick": "ANT",
+    "PSetter": 0.131257,
+    "LogLoss": 2.030598
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Azerbaijan Grand Prix",
+    "Setter": "RUS",
+    "Pick": "ANT",
+    "PSetter": 0.15385,
+    "LogLoss": 1.87178
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Singapore Grand Prix",
+    "Setter": "LEC",
+    "Pick": "RUS",
+    "PSetter": 0.179939,
+    "LogLoss": 1.715139
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "United States Grand Prix",
+    "Setter": "LEC",
+    "Pick": "ANT",
+    "PSetter": 0.155544,
+    "LogLoss": 1.860824
+   },
+   {
+    "Model": "clogit",
+    "RaceId": "Mexico City Grand Prix",
+    "Setter": "HAM",
+    "Pick": "ANT",
+    "PSetter": 0.097298,
+    "LogLoss": 2.329974
+   }
+  ]
+ },
+ "training_races": {
+  "Australian Grand Prix": "dry",
+  "Chinese Grand Prix": "dry",
+  "Japanese Grand Prix": "dry",
+  "Miami Grand Prix": "dry",
+  "Canadian Grand Prix": "dry",
+  "Monaco Grand Prix": "dry",
+  "Barcelona Grand Prix": "dry",
+  "Austrian Grand Prix": "dry",
+  "British Grand Prix": "dry",
+  "Belgian Grand Prix": "dry",
+  "Hungarian Grand Prix": "dry",
+  "Dutch Grand Prix": "dry",
+  "Italian Grand Prix": "dry",
+  "Spanish Grand Prix": "dry",
+  "Azerbaijan Grand Prix": "dry",
+  "Bahrain Grand Prix": "wet",
+  "Singapore Grand Prix": "dry",
+  "United States Grand Prix": "dry",
+  "Mexico City Grand Prix": "dry"
+ },
+ "notes": [
+  "wet-skill term not used: 1 earlier 2026 wet races with per-driver laps, 3 needed to test it in the walk-forward"
+ ]
+}

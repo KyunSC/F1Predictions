@@ -1,0 +1,28 @@
+{
+ "year": 2026,
+ "generated_utc": "2026-11-16T04:58:34Z",
+ "source": "https://api.jolpi.ca/ergast/f1 official fastest laps, https://api.openf1.org/v1 stints",
+ "skipped": [],
+ "rows": [
+  {"EventName": "Australian Grand Prix", "RaceStartUtc": "2026-03-08T04:00:00Z", "Driver": "VER", "DriverNumber": "3", "FastestLapSeconds": 82.091, "LapNumber": 43, "RaceLaps": 58, "Compound": "HARD", "TyreAge": 3, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Chinese Grand Prix", "RaceStartUtc": "2026-03-15T07:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 95.275, "LapNumber": 52, "RaceLaps": 56, "Compound": "HARD", "TyreAge": 42, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Japanese Grand Prix", "RaceStartUtc": "2026-03-29T05:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 92.432, "LapNumber": 49, "RaceLaps": 53, "Compound": "HARD", "TyreAge": 27, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Miami Grand Prix", "RaceStartUtc": "2026-05-03T17:00:00Z", "Driver": "NOR", "DriverNumber": "1", "FastestLapSeconds": 91.869, "LapNumber": 35, "RaceLaps": 57, "Compound": "HARD", "TyreAge": 8, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Canadian Grand Prix", "RaceStartUtc": "2026-05-24T20:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 74.21, "LapNumber": 68, "RaceLaps": 68, "Compound": "MEDIUM", "TyreAge": 38, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Monaco Grand Prix", "RaceStartUtc": "2026-06-07T13:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 73.481, "LapNumber": 76, "RaceLaps": 78, "Compound": "SOFT", "TyreAge": 13, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Barcelona Grand Prix", "RaceStartUtc": "2026-06-14T13:00:00Z", "Driver": "HAM", "DriverNumber": "44", "FastestLapSeconds": 80.122, "LapNumber": 44, "RaceLaps": 66, "Compound": "HARD", "TyreAge": 3, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Austrian Grand Prix", "RaceStartUtc": "2026-06-28T13:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 70.374, "LapNumber": 59, "RaceLaps": 71, "Compound": "HARD", "TyreAge": 8, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "British Grand Prix", "RaceStartUtc": "2026-07-05T14:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 91.777, "LapNumber": 37, "RaceLaps": 52, "Compound": "HARD", "TyreAge": 2, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Belgian Grand Prix", "RaceStartUtc": "2026-07-19T13:00:00Z", "Driver": "NOR", "DriverNumber": "1", "FastestLapSeconds": 108.89, "LapNumber": 44, "RaceLaps": 45, "Compound": "MEDIUM", "TyreAge": 14, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Hungarian Grand Prix", "RaceStartUtc": "2026-07-26T13:00:00Z", "Driver": "LEC", "DriverNumber": "16", "FastestLapSeconds": 82.0, "LapNumber": 58, "RaceLaps": 70, "Compound": "SOFT", "TyreAge": 5, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Dutch Grand Prix", "RaceStartUtc": "2026-08-23T13:00:00Z", "Driver": "LEC", "DriverNumber": "16", "FastestLapSeconds": 74.23, "LapNumber": 60, "RaceLaps": 72, "Compound": "SOFT", "TyreAge": 5, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Italian Grand Prix", "RaceStartUtc": "2026-09-06T13:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 83.504, "LapNumber": 53, "RaceLaps": 53, "Compound": "MEDIUM", "TyreAge": 25, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Spanish Grand Prix", "RaceStartUtc": "2026-09-13T13:00:00Z", "Driver": "RUS", "DriverNumber": "63", "FastestLapSeconds": 95.587, "LapNumber": 49, "RaceLaps": 57, "Compound": "HARD", "TyreAge": 21, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Azerbaijan Grand Prix", "RaceStartUtc": "2026-09-26T11:00:00Z", "Driver": "RUS", "DriverNumber": "63", "FastestLapSeconds": 104.916, "LapNumber": 49, "RaceLaps": 51, "Compound": "SOFT", "TyreAge": 18, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Bahrain Grand Prix", "RaceStartUtc": "2026-10-04T07:00:00Z", "Driver": "VER", "DriverNumber": "3", "FastestLapSeconds": 98.22, "LapNumber": 55, "RaceLaps": 55, "Compound": "SOFT", "TyreAge": 49, "AfterWetToSlick": true, "RaceWet": true, "Drying": false},
+  {"EventName": "Singapore Grand Prix", "RaceStartUtc": "2026-10-11T12:00:00Z", "Driver": "LEC", "DriverNumber": "16", "FastestLapSeconds": 95.202, "LapNumber": 41, "RaceLaps": 62, "Compound": "SOFT", "TyreAge": 5, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "United States Grand Prix", "RaceStartUtc": "2026-10-25T20:00:00Z", "Driver": "LEC", "DriverNumber": "16", "FastestLapSeconds": 97.976, "LapNumber": 42, "RaceLaps": 56, "Compound": "HARD", "TyreAge": 3, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "Mexico City Grand Prix", "RaceStartUtc": "2026-11-01T20:00:00Z", "Driver": "HAM", "DriverNumber": "44", "FastestLapSeconds": 79.268, "LapNumber": 50, "RaceLaps": 71, "Compound": "SOFT", "TyreAge": 8, "AfterWetToSlick": false, "RaceWet": false, "Drying": false},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "Driver": "ANT", "DriverNumber": "12", "FastestLapSeconds": 72.689, "LapNumber": 55, "RaceLaps": 71, "Compound": "SOFT", "TyreAge": 2, "AfterWetToSlick": true, "RaceWet": true, "Drying": false}
+ ]
+}
