@@ -291,6 +291,48 @@ class CatBoostTest(Temp):
         later = NAMES[5]
         self.assertFalse(a.loc[later, features].equals(b.loc[later, features]))
 
+    def test_weighted_median_averages_only_at_exactly_half(self):
+        # Cumulative weight 3.00002 of 6 passes half inside the second value, but within np.isclose's
+        # default tolerance of it: the median is the second value alone, not an average.
+        self.assertEqual(pp.weighted_median([1.0, 2.0, 3.0], [1.0, 2.00002, 2.99998]), 2.0)
+        self.assertEqual(pp.weighted_median([1.0, 2.0, 3.0, 4.0], [1.0, 1.0, 1.0, 1.0]), 2.5)
+
+    def test_weighted_median_matches_the_median_with_equal_weights(self):
+        for values in ([3.0], [2.0, 1.0], [5.0, 1.0, 3.0], [4.0, 1.0, 3.0, 2.0], [1.0, 1.0, 2.0, 9.0]):
+            self.assertEqual(pp.weighted_median(values, np.ones(len(values))), np.median(values))
+        self.assertEqual(pp.weighted_median([1.0, 2.0, 3.0], [1.0, 1.0, 5.0]), 3.0)
+
+    def test_recent_races_outweigh_older_ones(self):
+        s = pd.Series([11.0, 11.0, 11.0, 1.0, 1.0])
+        self.assertEqual(pp.recency_median(s, math.inf).iloc[-1], 11.0)
+        self.assertEqual(pp.recency_median(s, 1).iloc[-1], 1.0)
+        self.assertGreater(pp.recency_mean(s, 1).iloc[-1], 1.0)
+        self.assertLess(pp.recency_mean(s, 1).iloc[-1], pp.recency_mean(s, math.inf).iloc[-1])
+        with_gap = pd.Series([np.nan, 11.0, np.nan, 1.0])
+        self.assertTrue(np.isnan(pp.recency_median(with_gap, 1).iloc[0]))
+        self.assertEqual(pp.recency_median(with_gap, 1).iloc[-1], 1.0)
+
+    def test_no_decay_gives_plain_expanding_statistics(self):
+        f = pp.catboost_features(bests(), half_life=math.inf)
+        by_team = f.groupby('Team', sort=False)
+        expected = dict(
+            RecentWinShare=by_team['Won'].transform(lambda s: s.shift(1).expanding().mean()),
+            PriorListedShare=by_team['Listed'].transform(lambda s: s.shift(1).expanding().mean()),
+            PriorBestRank=by_team['Rank'].transform(lambda s: s.shift(1).expanding().median()),
+            PriorBestGap=by_team['Gap'].transform(lambda s: s.shift(1).expanding().median()),
+        )
+        for name, values in expected.items():
+            pd.testing.assert_series_equal(f[name], values, check_names=False)
+
+    def test_the_half_life_reaches_every_weighted_feature(self):
+        table = bests()
+        decayed = pp.catboost_features(table, half_life=1)
+        flat = pp.catboost_features(table, half_life=math.inf)
+        pd.testing.assert_series_equal(decayed['PriorWinShare'], flat['PriorWinShare'])
+        # RecentWinShare is left out: in the synthetic season one team wins every race
+        for name in ['PriorListedShare', 'PriorBestRank', 'PriorBestGap']:
+            self.assertFalse(np.allclose(decayed[name], flat[name], equal_nan=True), name)
+
     def test_the_first_race_has_no_history(self):
         features = pp.catboost_features(bests())
         self.assertTrue(features.loc[features['EventName'] == NAMES[0], 'PriorWinShare'].isna().all())
@@ -347,6 +389,36 @@ class WalkForwardTest(unittest.TestCase):
 
 
 class OutputTest(Temp):
+    def test_the_real_write_time_is_recorded_and_checked_when_scoring(self):
+        stops_path = write_stops(self.path, synthetic_rows())
+        winners = [dict(EventName=TARGET, Team='Mercedes', TimeSeconds=2.05)]
+        with patch_schedule():
+            result = pp.predict(YEAR, TARGET, NOW, stops_path=stops_path, n_sims=N_SIMS)
+            start = result['target']['RaceStartUtc']
+            for clock, before in ((start - pd.Timedelta(hours=1), True), (start + pd.Timedelta(days=2), False)):
+                out_dir = self.path / f'awards_{before}'
+                _, js = pp.write_outputs(result, out_dir, clock=clock)  # stamped at the write, not at predict()
+                saved = json.loads(js.read_text())
+                self.assertEqual(saved['made_at_utc'], NOW.strftime('%Y-%m-%dT%H:%M:%SZ'))  # --now is kept
+                self.assertEqual(pd.Timestamp(saved['written_at_utc']), clock.floor('s'))
+                self.assertIs(pp.score(YEAR, TARGET, out_dir, winners=winners)['written_before_start'], before)
+            del saved['written_at_utc']  # a record from before this field existed
+            js.write_text(json.dumps(saved))
+            self.assertIsNone(pp.score(YEAR, TARGET, out_dir, winners=winners)['written_before_start'])
+
+    def test_a_saved_prediction_is_not_replaced_after_the_race_start(self):
+        stops_path = write_stops(self.path, synthetic_rows())
+        out_dir = self.path / 'awards'
+        with patch_schedule():
+            result = pp.predict(YEAR, TARGET, NOW, stops_path=stops_path, n_sims=N_SIMS)
+            start = result['target']['RaceStartUtc']
+            md, js = pp.write_outputs(result, out_dir, clock=start + pd.Timedelta(days=1))  # nothing saved yet
+            pp.write_outputs(result, out_dir, clock=start - pd.Timedelta(minutes=1))  # before the start
+            before = js.read_text()
+            with self.assertRaisesRegex(ValueError, 'pre-race record'):
+                pp.write_outputs(result, out_dir, clock=start)  # an earlier --now does not unlock it
+        self.assertEqual(js.read_text(), before)
+
     def test_written_under_awards_and_not_read_as_a_podium_prediction(self):
         self.assertEqual(pp.OUT_DIR.parent, score_predictions.RESULTS)
         stops_path = write_stops(self.path, synthetic_rows())
@@ -366,6 +438,26 @@ class OutputTest(Temp):
         self.assertEqual(saved['training_races'], NAMES)
         self.assertEqual(scored['winners'], ('Mercedes',))
         self.assertIn(saved['lead_model'], pp.MODELS)
+
+    def test_the_limits_name_the_target_and_no_other_race(self):
+        stops_path = write_stops(self.path, synthetic_rows())
+        with patch_schedule():
+            result = pp.predict(YEAR, TARGET, NOW, stops_path=stops_path, n_sims=N_SIMS)
+        result['target'] = result['target'].copy()
+        result['target']['EventName'] = LATER
+        limits = pp.render(result).split('## Limits')[1]
+        self.assertIn(f'no circuit history for the {LATER}', limits)
+        self.assertNotIn('São Paulo', limits)
+
+    def test_score_names_a_winner_missing_from_the_saved_probabilities(self):
+        stops_path = write_stops(self.path, synthetic_rows())
+        out_dir = self.path / 'results' / 'awards'
+        with patch_schedule():
+            result = pp.predict(YEAR, TARGET, NOW, stops_path=stops_path, n_sims=N_SIMS)
+            pp.write_outputs(result, out_dir)
+            winners = [dict(EventName=TARGET, Team='Sauber', TimeSeconds=2.05)]  # not a 2026 team name
+            with self.assertRaisesRegex(ValueError, 'Sauber is not a team in the saved'):
+                pp.score(YEAR, TARGET, out_dir, winners=winners)
 
     def test_score_needs_the_winner(self):
         with patch_schedule(), self.assertRaises(FileNotFoundError):

@@ -190,6 +190,16 @@
   {"EventName": "Mexico City Grand Prix", "RaceStartUtc": "2026-11-01T20:00:00Z", "EventId": 1186, "Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Duration": 2.34, "Lap": 44, "Points": 6, "Irregular": false, "Notes": ""},
   {"EventName": "Mexico City Grand Prix", "RaceStartUtc": "2026-11-01T20:00:00Z", "EventId": 1186, "Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Duration": 2.37, "Lap": 35, "Points": 4, "Irregular": false, "Notes": ""},
   {"EventName": "Mexico City Grand Prix", "RaceStartUtc": "2026-11-01T20:00:00Z", "EventId": 1186, "Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Duration": 2.45, "Lap": 17, "Points": 2, "Irregular": false, "Notes": ""},
-  {"EventName": "Mexico City Grand Prix", "RaceStartUtc": "2026-11-01T20:00:00Z", "EventId": 1186, "Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Duration": 2.5, "Lap": 26, "Points": 1, "Irregular": false, "Notes": ""}
+  {"EventName": "Mexico City Grand Prix", "RaceStartUtc": "2026-11-01T20:00:00Z", "EventId": 1186, "Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Duration": 2.5, "Lap": 26, "Points": 1, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Duration": 2.13, "Lap": 32, "Points": 25, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Duration": 2.18, "Lap": 16, "Points": 18, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Duration": 2.2, "Lap": 16, "Points": 15, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Duration": 2.23, "Lap": 51, "Points": 12, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Duration": 2.23, "Lap": 61, "Points": 10, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Duration": 2.27, "Lap": 17, "Points": 8, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Duration": 2.33, "Lap": 16, "Points": 6, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Duration": 2.43, "Lap": 17, "Points": 4, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Duration": 2.46, "Lap": 50, "Points": 2, "Irregular": false, "Notes": ""},
+  {"EventName": "São Paulo Grand Prix", "RaceStartUtc": "2026-11-08T17:00:00Z", "EventId": 1187, "Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Duration": 2.47, "Lap": 14, "Points": 1, "Irregular": false, "Notes": ""}
  ]
 }

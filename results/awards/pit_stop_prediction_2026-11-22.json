@@ -1,0 +1,102 @@
+{
+ "year": 2026,
+ "event": "Las Vegas Grand Prix",
+ "event_id": 1188,
+ "race_start_utc": "2026-11-22T04:00:00Z",
+ "made_at_utc": "2026-11-15T07:31:00Z",
+ "training_races": [
+  "Australian Grand Prix",
+  "Chinese Grand Prix",
+  "Japanese Grand Prix",
+  "Miami Grand Prix",
+  "Canadian Grand Prix",
+  "Monaco Grand Prix",
+  "Barcelona Grand Prix",
+  "Austrian Grand Prix",
+  "British Grand Prix",
+  "Belgian Grand Prix",
+  "Hungarian Grand Prix",
+  "Dutch Grand Prix",
+  "Italian Grand Prix",
+  "Spanish Grand Prix",
+  "Azerbaijan Grand Prix",
+  "Bahrain Grand Prix",
+  "Singapore Grand Prix",
+  "United States Grand Prix",
+  "Mexico City Grand Prix",
+  "São Paulo Grand Prix"
+ ],
+ "lead_model": "censored_normal",
+ "probabilities": {
+  "uniform": {
+   "Alpine": 0.0909,
+   "Aston Martin": 0.0909,
+   "Audi": 0.0909,
+   "Cadillac": 0.0909,
+   "Ferrari": 0.0909,
+   "Haas F1 Team": 0.0909,
+   "McLaren": 0.0909,
+   "Mercedes": 0.0909,
+   "Racing Bulls": 0.0909,
+   "Red Bull Racing": 0.0909,
+   "Williams": 0.0909
+  },
+  "win_share": {
+   "Alpine": 0.0323,
+   "Aston Martin": 0.0323,
+   "Audi": 0.129,
+   "Cadillac": 0.0323,
+   "Ferrari": 0.129,
+   "Haas F1 Team": 0.0323,
+   "McLaren": 0.0968,
+   "Mercedes": 0.1935,
+   "Racing Bulls": 0.1613,
+   "Red Bull Racing": 0.0968,
+   "Williams": 0.0645
+  },
+  "recent_win_share": {
+   "Alpine": 0.0478,
+   "Aston Martin": 0.0478,
+   "Audi": 0.1456,
+   "Cadillac": 0.0478,
+   "Ferrari": 0.0889,
+   "Haas F1 Team": 0.0478,
+   "McLaren": 0.1035,
+   "Mercedes": 0.1491,
+   "Racing Bulls": 0.1116,
+   "Red Bull Racing": 0.1185,
+   "Williams": 0.0916
+  },
+  "censored_normal": {
+   "Alpine": 0.0159,
+   "Aston Martin": 0.033,
+   "Audi": 0.1524,
+   "Cadillac": 0.0003,
+   "Ferrari": 0.0763,
+   "Haas F1 Team": 0.0022,
+   "McLaren": 0.0846,
+   "Mercedes": 0.2246,
+   "Racing Bulls": 0.1246,
+   "Red Bull Racing": 0.2077,
+   "Williams": 0.0784
+  },
+  "catboost": {
+   "Alpine": 0.0162,
+   "Aston Martin": 0.0136,
+   "Audi": 0.1507,
+   "Cadillac": 0.0069,
+   "Ferrari": 0.1117,
+   "Haas F1 Team": 0.0067,
+   "McLaren": 0.0787,
+   "Mercedes": 0.1674,
+   "Racing Bulls": 0.1712,
+   "Red Bull Racing": 0.1729,
+   "Williams": 0.1041
+  }
+ },
+ "winning_time": {
+  "median": 2.17,
+  "low": 1.87,
+  "high": 2.45
+ }
+}

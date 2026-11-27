@@ -17,5 +17,6 @@
   {"EventName": "Bahrain Grand Prix", "Team": "Red Bull Racing", "TimeSeconds": 2.09, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
   {"EventName": "Singapore Grand Prix", "Team": "Red Bull Racing", "TimeSeconds": 2.2, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
   {"EventName": "United States Grand Prix", "Team": "McLaren", "TimeSeconds": 2.11, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
-  {"EventName": "Mexico City Grand Prix", "Team": "Williams", "TimeSeconds": 2.11, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"}
+  {"EventName": "Mexico City Grand Prix", "Team": "Williams", "TimeSeconds": 2.11, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-07)"},
+  {"EventName": "São Paulo Grand Prix", "Team": "Audi", "TimeSeconds": 2.13, "Source": "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops (2026-11-15)"}
 ]

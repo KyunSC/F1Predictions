@@ -178,6 +178,39 @@ def recency_weights(n, half_life):
     return 0.5 ** (np.arange(n)[::-1] / half_life)
 
 
+def weighted_median(values, weights):
+    """Median of values under weights. With equal weights it is the ordinary median, including
+    the average of the two middle values for an even count."""
+    order = np.argsort(values, kind='stable')
+    v, cw = np.asarray(values, float)[order], np.cumsum(np.asarray(weights, float)[order])
+    half = cw[-1] / 2
+    i = int(np.searchsorted(cw, half - 1e-12 * cw[-1]))
+    if i + 1 < len(v) and abs(cw[i] - half) <= 1e-12 * cw[-1]:  # the same tolerance as the search
+        return (v[i] + v[i + 1]) / 2
+    return v[i]
+
+
+def recency_mean(s, half_life):
+    """Recency-weighted mean of each expanding window of s (oldest first): the latest value has
+    weight 1 and one half_life races back has weight 1/2, as in recency_weights."""
+    if math.isinf(half_life):
+        return s.expanding().mean()
+    return s.ewm(halflife=half_life).mean()
+
+
+def recency_median(s, half_life):
+    """Recency-weighted median of each expanding window of s (oldest first), weights as in
+    recency_mean. Missing values are skipped; a window with none is NaN."""
+    v = s.to_numpy(float)
+    out = np.full(len(v), np.nan)
+    for i in range(len(v)):
+        w = recency_weights(i + 1, half_life)
+        ok = ~np.isnan(v[:i + 1])
+        if ok.any():
+            out[i] = weighted_median(v[:i + 1][ok], w[ok])
+    return pd.Series(out, index=s.index)
+
+
 # ---------------------------------------------------------------------------------------------
 # Main model: censored normal (Tobit) with race offsets
 
@@ -310,7 +343,8 @@ def _with_next_race(bests):
 def catboost_features(bests, half_life=HALF_LIFE):
     """One row per (race, team) with outcome columns (Won, Listed, Rank, Gap) and features built
     only from strictly earlier races: every statistic is computed on the team's outcomes after a
-    shift(1), as PriorPace is in the notebook. Rows of a NEXT_RACE placeholder get NaN outcomes."""
+    shift(1), as PriorPace is in the notebook. All but PriorWinShare are recency-weighted with
+    half_life. Rows of a NEXT_RACE placeholder get NaN outcomes."""
     df = bests.sort_values(['RaceStartUtc', 'Team'], kind='stable').reset_index(drop=True)
     real = df['EventName'] != NEXT_RACE
     win_time = df[~df['Censored']].groupby('EventName')['Best'].min()
@@ -326,14 +360,13 @@ def catboost_features(bests, half_life=HALF_LIFE):
     def prior(column, how):
         return by_team[column].transform(lambda s: how(s.shift(1)))
 
+    # PriorWinShare is the season-wide win share; every other share and median is weighted by
+    # recency with the models' half-life (equal weights when half_life is inf).
     df['PriorWinShare'] = prior('Won', lambda s: s.expanding().mean())
-    if math.isinf(half_life):
-        df['RecentWinShare'] = df['PriorWinShare']
-    else:
-        df['RecentWinShare'] = prior('Won', lambda s: s.ewm(halflife=half_life).mean())
-    df['PriorListedShare'] = prior('Listed', lambda s: s.expanding().mean())
-    df['PriorBestRank'] = prior('Rank', lambda s: s.expanding().median())
-    df['PriorBestGap'] = prior('Gap', lambda s: s.expanding().median())
+    df['RecentWinShare'] = prior('Won', lambda s: recency_mean(s, half_life))
+    df['PriorListedShare'] = prior('Listed', lambda s: recency_mean(s, half_life))
+    df['PriorBestRank'] = prior('Rank', lambda s: recency_median(s, half_life))
+    df['PriorBestGap'] = prior('Gap', lambda s: recency_median(s, half_life))
 
     since = pd.Series(np.nan, index=df.index)
     for _, rows in by_team:
@@ -515,7 +548,8 @@ def render(result):
         '',
         f"Target: {target['EventName']}{round_text}, race start {_utc(target['RaceStartUtc'])}.",
         f"Made at {_utc(result['now'])} from DHL's top-10 stops of the {len(result['races'])} earlier "
-        f"Grands Prix of {result['year']}. The target race's stops are never used.",
+        f"Grands Prix of {result['year']}. The target race's stops are never used."
+        + (f" Written at {_utc(result['clock'])}." if result.get('clock') is not None else ''),
         '',
         '## Prediction',
         '',
@@ -593,7 +627,8 @@ def render(result):
         'than the cut-off; censored_normal treats it that way.',
         '- The model assumes a typical race. It cannot know the number of stops, rain, safety-car '
         'timing or double stacks.',
-        '- There is no São Paulo history: the race offset is drawn from the spread of earlier races.',
+        f"- The model has no circuit history for the {target['EventName']}: the race offset is drawn from "
+        'the spread of earlier races.',
         '- The normal noise is symmetric, but stop times have a hard floor and a long slow tail, so the '
         'low end of the time range is likely too low. Check the "In 80% range" column above before '
         'trusting the range.',
@@ -611,6 +646,8 @@ def numbers(result):
         year=result['year'], event=target['EventName'], event_id=target['EventId'],
         race_start_utc=target['RaceStartUtc'].strftime('%Y-%m-%dT%H:%M:%SZ'),
         made_at_utc=result['now'].strftime('%Y-%m-%dT%H:%M:%SZ'),
+        # The real clock of the run, whatever --now said: a record written after the start is not pre-race.
+        written_at_utc=result['clock'].strftime('%Y-%m-%dT%H:%M:%SZ') if result.get('clock') is not None else None,
         training_races=list(result['races']['EventName']), lead_model=result['lead'],
         probabilities={m: {t: round(float(p), 4) for t, p in final[m]['probs'].items()} for m in MODELS},
         winning_time=dict(median=timing['time'], low=timing['low'], high=timing['high']))
@@ -621,7 +658,21 @@ def output_paths(target, out_dir=OUT_DIR):
     return Path(out_dir) / f'{stem}.md', Path(out_dir) / f'{stem}.json'
 
 
-def write_outputs(result, out_dir=OUT_DIR):
+def check_overwrite(target, out_dir=OUT_DIR, clock=None):
+    """A saved prediction is the pre-race record: once the real clock has reached the race start it
+    is not replaced, whatever --now says (a rerun after the race would use what was learned since)."""
+    clock = clock if clock is not None else pd.Timestamp(datetime.now(timezone.utc))
+    saved = [p for p in output_paths(target, out_dir) if p.exists()]
+    if saved and clock >= target['RaceStartUtc']:
+        raise ValueError(f"{target['EventName']} started at {target['RaceStartUtc']:%Y-%m-%d %H:%M} UTC: "
+                         f'{saved[0]} is its pre-race record and is not replaced; pass --out-dir to write elsewhere')
+
+
+def write_outputs(result, out_dir=OUT_DIR, clock=None):
+    """Write the .md and .json, stamped with the real clock at the write (`clock` in tests)."""
+    clock = clock if clock is not None else pd.Timestamp(datetime.now(timezone.utc))
+    check_overwrite(result['target'], out_dir, clock)
+    result = dict(result, clock=clock)
     md, js = output_paths(result['target'], out_dir)
     md.parent.mkdir(parents=True, exist_ok=True)
     md.write_text(render(result))
@@ -640,9 +691,17 @@ def score(year, event, out_dir=OUT_DIR, winners=None):
         raise ValueError(f'no hand-kept winner for {event} yet; add it to dhl_pit_winners_{year}.json')
     teams = tuple(w['Team'] for w in actual)
     time = float(actual[0]['TimeSeconds'])
+    for model, probs in saved['probabilities'].items():
+        unknown = [t for t in teams if t not in probs]
+        if unknown:
+            raise ValueError(f"{event}: hand-kept winner {', '.join(unknown)} is not a team in the saved "
+                             f'{model} probabilities ({", ".join(sorted(probs))}); check the team name')
     rows = {m: score_probs(pd.Series(p), teams) for m, p in saved['probabilities'].items()}
     span = saved['winning_time']
+    written = saved.get('written_at_utc')
+    before = None if written is None else pd.Timestamp(written) < pd.Timestamp(saved['race_start_utc'])
     return dict(winners=teams, time=time, lead=saved['lead_model'], models=rows, predicted=span,
+                written_at=written, written_before_start=before,
                 time_error=abs(span['median'] - time), in_range=span['low'] - 1e-9 <= time <= span['high'] + 1e-9)
 
 
@@ -667,6 +726,7 @@ def main(argv=None):
     parser.add_argument('--event', default=DEFAULT_EVENT)
     parser.add_argument('--now', help='ISO time to treat as now (UTC if no zone); default: the clock')
     parser.add_argument('--score', action='store_true', help='score the written prediction after the race')
+    parser.add_argument('--out-dir', type=Path, default=OUT_DIR, help=f'default: {OUT_DIR}')
     args = parser.parse_args(argv)
     if args.year not in ad.DHL_EVENT_IDS:
         parser.error(f'no DHL configuration for {args.year}')
@@ -674,8 +734,12 @@ def main(argv=None):
     fastf1.Cache.offline_mode(True)
     fastf1.set_log_level('WARNING')
     if args.score:
-        out = score(args.year, args.event)
+        out = score(args.year, args.event, args.out_dir)
         print(f"Winner: {' / '.join(out['winners'])} {out['time']:.2f} s")
+        if out['written_before_start'] is None:
+            print('  note: this prediction has no recorded write time, so it cannot be shown to be pre-race')
+        elif not out['written_before_start']:
+            print(f"  WARNING: written at {out['written_at']}, after the race start: not a pre-race record")
         span = out['predicted']
         print(f"Predicted {span['median']:.2f} s ({span['low']:.2f}-{span['high']:.2f}): error "
               f"{out['time_error']:.2f} s, {'inside' if out['in_range'] else 'outside'} the 80% range")
@@ -689,8 +753,9 @@ def main(argv=None):
         now = now.tz_localize('UTC') if now.tzinfo is None else now.tz_convert('UTC')
     else:
         now = pd.Timestamp(datetime.now(timezone.utc))
+    check_overwrite(target_race(args.year, args.event), args.out_dir)
     result = predict(args.year, args.event, now, winners=ad.load_winners(args.year))
-    print_summary(result, write_outputs(result))
+    print_summary(result, write_outputs(result, args.out_dir))
 
 
 if __name__ == '__main__':
