@@ -1,0 +1,3123 @@
+{
+ "year": 2026,
+ "generated_at": "2026-11-16T19:57:11Z",
+ "sources": {
+  "results": "https://api.jolpi.ca/ergast/f1/<year>/<round>/results.json",
+  "qualifying": "https://api.jolpi.ca/ergast/f1/<year>/<round>/qualifying.json",
+  "standings": "https://api.jolpi.ca/ergast/f1/<year>/<round>/driverStandings.json and constructorStandings.json",
+  "openf1": "https://api.openf1.org/v1 race-session overtakes, laps, drivers, session_result, race_control, car_data",
+  "fastest_pit_stop": "results/awards/dhl_pit_stops_<year>.json (DHL award feed)",
+  "schedule": "FastF1 event schedule",
+  "rules": "https://unchainedmediainc.com/game2 (read 2026-11-15)"
+ },
+ "assumptions": [
+  "Only Grands Prix are scored, never sprints. Drivers are three-letter codes and teams are the canonical names of collect_award_data.TEAMS.",
+  "Finishing order is the official classification from Jolpica (position); cars that retired are ranked below the finishers there. top5 is its first five.",
+  "DNS: status Did not start / Withdrew / Did not qualify, or positionText W. DSQ: status Disqualified / Excluded, or positionText D or E. DNF: started, not DSQ, and the status is not Finished, Lapped or +N Lap(s). Classified is a numeric Jolpica positionText. A car still running at the flag but too far behind to be classified (status Lapped, positionText R) is neither a DNF nor Classified.",
+  "Gain = grid - classification position, for every starter (retired cars included, with their Jolpica position). The grid is the official one, with slots of non-starters left empty; grid 0 (pit-lane start) counts as starting last (the number of starters). DNS drivers have no Gain. biggest_gainer is the largest Gain and biggest_loser the smallest; ties list every driver. biggest_gainer_classified and biggest_loser_classified are the same over Classified drivers only, in case the game ignores retirements.",
+  "first_dnf: the DNF with the fewest completed laps; lap is that count plus one (the lap the car retired on). DNS and DSQ do not count. When several DNFs share the lap count, each car's stop time is the last OpenF1 car_data sample at 30 km/h or more after its last lap start; the earliest wins when it is at least 10 s before the next, otherwise the card is void (void true, with every inseparable driver listed). When a tied car's stop time cannot be read, the order is not known: void is null and every tied driver is listed. same_incident is true when a race-control incident message names two of the tied cars. none is true when nobody retired.",
+  "lap1_shaker: OpenF1 overtakes of the race session dated from the race start (earliest lap 1 date_start) to the moment the overtaking driver starts lap 2 (the leader's lap 2 start when the driver has none), counted per overtaking driver. Passing a car that did not start is not counted. OpenF1 derives overtakes from position changes at timing loops, so the counts include re-passes and the reshuffle at the first loop after a standing start. Lap1Gain is grid - order across the line at the end of lap 1 (lap 2 date_start), a different measure kept for comparison.",
+  "q1_basement: the slowest Q1 time among drivers with a Q1 time in Grand Prix qualifying (never sprint qualifying), whether or not they raced. q1_no_time lists qualifying entries without one. pole is qualifying position 1 even when a penalty moves that driver down the grid.",
+  "constructors: teams ranked by points scored in this Grand Prix (both cars, no sprint points), ties broken by the best classification position.",
+  "efficient_duo: per team, the difference in classification position of its two cars; 20 when either car is a DNF, DNS or DSQ or is not Classified, or the team has not two cars. The teams with the smallest gap win; ties list all.",
+  "caddy_vs_audi: HUL, BOR, PER and BOT in classification order; null unless all four started.",
+  "fastest_pit_stop: the team(s) of the fastest stop DHL does not mark irregular.",
+  "standings_after: the championship order Jolpica publishes after the round, sprint points included."
+ ],
+ "races": [
+  {
+   "EventName": "Australian Grand Prix",
+   "Round": 1,
+   "RaceStartUtc": "2026-03-08T04:00:00Z",
+   "QualifyingStartUtc": "2026-03-07T05:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-03-07T05:00:00Z",
+   "drivers": [
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 58, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 79.507, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 6},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 2, "Position": 2, "Status": "Finished", "Laps": 58, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 2, "Q1Seconds": 80.12, "Lap1Overtakes": 3, "Lap1Gain": -5, "FastestLapRank": 3},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 4, "Position": 3, "Status": "Finished", "Laps": 58, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 4, "Q1Seconds": 80.226, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 5},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 7, "Position": 4, "Status": "Finished", "Laps": 58, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 7, "Q1Seconds": 79.811, "Lap1Overtakes": 6, "Lap1Gain": 4, "FastestLapRank": 4},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 6, "Position": 5, "Status": "Finished", "Laps": 58, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 6, "Q1Seconds": 80.01, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 2},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 20, "Position": 6, "Status": "Finished", "Laps": 58, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 14, "QualiPosition": null, "Q1Seconds": null, "Lap1Overtakes": 8, "Lap1Gain": 4, "FastestLapRank": 1},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 12, "Position": 7, "Status": "Lapped", "Laps": 57, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 12, "Q1Seconds": 81.247, "Lap1Overtakes": 9, "Lap1Gain": -1, "FastestLapRank": 11},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 9, "Position": 8, "Status": "Lapped", "Laps": 57, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 9, "Q1Seconds": 80.40899999999999, "Lap1Overtakes": 4, "Lap1Gain": 4, "FastestLapRank": 12},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 10, "Position": 9, "Status": "Lapped", "Laps": 57, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 10, "Q1Seconds": 80.495, "Lap1Overtakes": 6, "Lap1Gain": -1, "FastestLapRank": 8},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 14, "Position": 10, "Status": "Lapped", "Laps": 57, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 14, "Q1Seconds": 81.138, "Lap1Overtakes": 11, "Lap1Gain": 5, "FastestLapRank": 15},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 13, "Position": 11, "Status": "Lapped", "Laps": 57, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 13, "Q1Seconds": 80.759, "Lap1Overtakes": 8, "Lap1Gain": 5, "FastestLapRank": 14},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 15, "Position": 12, "Status": "Lapped", "Laps": 57, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 15, "Q1Seconds": 81.051, "Lap1Overtakes": 11, "Lap1Gain": 3, "FastestLapRank": 13},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 8, "Position": 13, "Status": "Lapped", "Laps": 57, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -5, "QualiPosition": 8, "Q1Seconds": 80.491, "Lap1Overtakes": 5, "Lap1Gain": -10, "FastestLapRank": 10},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 16, "Position": 14, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 16, "Q1Seconds": 81.2, "Lap1Overtakes": 10, "Lap1Gain": -1, "FastestLapRank": 7},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 21, "Position": 15, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": null, "Q1Seconds": null, "Lap1Overtakes": 19, "Lap1Gain": 7, "FastestLapRank": 9},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 18, "Position": 16, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 18, "Q1Seconds": 82.605, "Lap1Overtakes": 9, "Lap1Gain": -1, "FastestLapRank": 19},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 17, "Status": "Lapped", "Laps": 43, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": null, "Q1Seconds": null, "Lap1Overtakes": 6, "Lap1Gain": 2, "FastestLapRank": 17},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 17, "Position": 18, "Status": "Retired", "Laps": 21, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 17, "Q1Seconds": 81.969, "Lap1Overtakes": 14, "Lap1Gain": 7, "FastestLapRank": 18},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 19, "Position": 19, "Status": "Retired", "Laps": 15, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 19, "Q1Seconds": 83.244, "Lap1Overtakes": 13, "Lap1Gain": 4, "FastestLapRank": 20},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 3, "Position": 20, "Status": "Retired", "Laps": 10, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -17, "QualiPosition": 3, "Q1Seconds": 80.023, "Lap1Overtakes": 3, "Lap1Gain": -1, "FastestLapRank": 16},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 5, "Position": 21, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 5, "Q1Seconds": 79.664, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 11, "Position": 22, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 11, "Q1Seconds": 81.024, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "RUS",
+     "ANT",
+     "LEC",
+     "HAM",
+     "NOR"
+    ],
+    "pole": "RUS",
+    "fastest_lap": "VER",
+    "biggest_gainer": [
+     "VER"
+    ],
+    "biggest_loser": [
+     "HAD"
+    ],
+    "biggest_gainer_classified": [
+     "VER"
+    ],
+    "biggest_loser_classified": [
+     "LAW"
+    ],
+    "lap1_shaker": [
+     "SAI"
+    ],
+    "q1_basement": "BOT",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 43.0},
+     {"Team": "Ferrari", "Points": 27.0},
+     {"Team": "McLaren", "Points": 10.0},
+     {"Team": "Red Bull Racing", "Points": 8.0},
+     {"Team": "Haas F1 Team", "Points": 6.0},
+     {"Team": "Racing Bulls", "Points": 4.0},
+     {"Team": "Audi", "Points": 2.0},
+     {"Team": "Alpine", "Points": 1.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Mercedes"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 1,
+      "Ferrari": 1,
+      "McLaren": 20,
+      "Red Bull Racing": 20,
+      "Haas F1 Team": 4,
+      "Racing Bulls": 5,
+      "Audi": 20,
+      "Alpine": 4,
+      "Williams": 3,
+      "Cadillac": 20,
+      "Aston Martin": 20
+     },
+     "teams": [
+      "Mercedes",
+      "Ferrari"
+     ]
+    },
+    "caddy_vs_audi": null,
+    "first_dnf": {
+     "drivers": [
+      "HAD"
+     ],
+     "teams": [
+      "Red Bull Racing"
+     ],
+     "lap": 11,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "RUS",
+     "ANT",
+     "LEC",
+     "HAM",
+     "NOR",
+     "VER",
+     "BEA",
+     "LIN",
+     "BOR",
+     "GAS",
+     "OCO",
+     "ALB",
+     "LAW",
+     "COL",
+     "SAI",
+     "PER",
+     "HAD",
+     "PIA",
+     "HUL",
+     "ALO",
+     "BOT",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Haas F1 Team",
+     "Racing Bulls",
+     "Audi",
+     "Alpine",
+     "Williams",
+     "Cadillac",
+     "Aston Martin"
+    ]
+   },
+   "notes": [
+    "Caddy vs Audi: only BOR, PER, BOT of HUL, BOR, PER, BOT started",
+    "running at the flag but not classified (not a DNF): STR"
+   ]
+  },
+  {
+   "EventName": "Chinese Grand Prix",
+   "Round": 2,
+   "RaceStartUtc": "2026-03-15T07:00:00Z",
+   "QualifyingStartUtc": "2026-03-14T07:00:00Z",
+   "SprintQualifyingStartUtc": "2026-03-13T07:30:00Z",
+   "LockUtc": "2026-03-13T07:30:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 56, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 93.305, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 1},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 2, "Position": 2, "Status": "Finished", "Laps": 56, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 2, "Q1Seconds": 93.262, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 2},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 3, "Position": 3, "Status": "Finished", "Laps": 56, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 3, "Q1Seconds": 93.52199999999999, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 5},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 4, "Position": 4, "Status": "Finished", "Laps": 56, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 4, "Q1Seconds": 93.175, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 4},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 10, "Position": 5, "Status": "Finished", "Laps": 56, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 10, "Q1Seconds": 93.687, "Lap1Overtakes": 5, "Lap1Gain": -2, "FastestLapRank": 8},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 7, "Position": 6, "Status": "Finished", "Laps": 56, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 7, "Q1Seconds": 93.788, "Lap1Overtakes": 0, "Lap1Gain": 2, "FastestLapRank": 9},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 14, "Position": 7, "Status": "Finished", "Laps": 56, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 14, "Q1Seconds": 94.13900000000001, "Lap1Overtakes": 6, "Lap1Gain": 7, "FastestLapRank": 12},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 9, "Position": 8, "Status": "Finished", "Laps": 56, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 9, "Q1Seconds": 93.632, "Lap1Overtakes": 3, "Lap1Gain": -9, "FastestLapRank": 13},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 17, "Position": 9, "Status": "Lapped", "Laps": 55, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 8, "QualiPosition": 17, "Q1Seconds": 94.31700000000001, "Lap1Overtakes": 7, "Lap1Gain": 6, "FastestLapRank": 14},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 12, "Position": 10, "Status": "Lapped", "Laps": 55, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 12, "Q1Seconds": 93.634, "Lap1Overtakes": 4, "Lap1Gain": 6, "FastestLapRank": 10},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 11, "Position": 11, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 11, "Q1Seconds": 94.116, "Lap1Overtakes": 3, "Lap1Gain": -4, "FastestLapRank": 7},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 15, "Position": 12, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 15, "Q1Seconds": 93.906, "Lap1Overtakes": 7, "Lap1Gain": 7, "FastestLapRank": 6},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 19, "Position": 13, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 20, "Q1Seconds": 95.436, "Lap1Overtakes": 5, "Lap1Gain": 5, "FastestLapRank": 15},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 13, "Position": 14, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 13, "Q1Seconds": 93.97399999999999, "Lap1Overtakes": 7, "Lap1Gain": 4, "FastestLapRank": 3},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 21, "Position": 15, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 22, "Q1Seconds": 96.906, "Lap1Overtakes": 4, "Lap1Gain": 4, "FastestLapRank": 16},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 8, "Position": 16, "Status": "Retired", "Laps": 45, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -8, "QualiPosition": 8, "Q1Seconds": 93.417, "Lap1Overtakes": 4, "Lap1Gain": -5, "FastestLapRank": 11},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 18, "Position": 17, "Status": "Retired", "Laps": 32, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 19, "Q1Seconds": 95.203, "Lap1Overtakes": 8, "Lap1Gain": 8, "FastestLapRank": 17},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 20, "Position": 18, "Status": "Retired", "Laps": 9, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 21, "Q1Seconds": 95.995, "Lap1Overtakes": 2, "Lap1Gain": 4, "FastestLapRank": 18},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 5, "Position": 19, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 5, "Q1Seconds": 93.59, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 6, "Position": 20, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 6, "Q1Seconds": 93.535, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 16, "Position": 21, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 16, "Q1Seconds": 93.549, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 22, "Position": 22, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 18, "Q1Seconds": 94.77199999999999, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "LEC",
+     "BEA"
+    ],
+    "pole": "ANT",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "SAI"
+    ],
+    "biggest_loser": [
+     "VER"
+    ],
+    "biggest_gainer_classified": [
+     "SAI"
+    ],
+    "biggest_loser_classified": [
+     "OCO"
+    ],
+    "lap1_shaker": [
+     "ALO"
+    ],
+    "q1_basement": "PER",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 43.0},
+     {"Team": "Ferrari", "Points": 27.0},
+     {"Team": "Haas F1 Team", "Points": 10.0},
+     {"Team": "Alpine", "Points": 9.0},
+     {"Team": "Racing Bulls", "Points": 6.0},
+     {"Team": "Red Bull Racing", "Points": 4.0},
+     {"Team": "Williams", "Points": 2.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "McLaren", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Ferrari"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 1,
+      "Ferrari": 1,
+      "Haas F1 Team": 9,
+      "Alpine": 4,
+      "Racing Bulls": 5,
+      "Red Bull Racing": 20,
+      "Williams": 20,
+      "Audi": 20,
+      "Cadillac": 2,
+      "Aston Martin": 20,
+      "McLaren": 20
+     },
+     "teams": [
+      "Mercedes",
+      "Ferrari"
+     ]
+    },
+    "caddy_vs_audi": null,
+    "first_dnf": {
+     "drivers": [
+      "STR"
+     ],
+     "teams": [
+      "Aston Martin"
+     ],
+     "lap": 10,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "RUS",
+     "ANT",
+     "LEC",
+     "HAM",
+     "BEA",
+     "NOR",
+     "GAS",
+     "VER",
+     "LAW",
+     "LIN",
+     "HAD",
+     "PIA",
+     "SAI",
+     "BOR",
+     "COL",
+     "OCO",
+     "HUL",
+     "ALB",
+     "BOT",
+     "PER",
+     "ALO",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Haas F1 Team",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Audi",
+     "Williams",
+     "Cadillac",
+     "Aston Martin"
+    ]
+   },
+   "notes": [
+    "Caddy vs Audi: only HUL, BOT, PER of HUL, BOR, PER, BOT started"
+   ]
+  },
+  {
+   "EventName": "Japanese Grand Prix",
+   "Round": 3,
+   "RaceStartUtc": "2026-03-29T05:00:00Z",
+   "QualifyingStartUtc": "2026-03-28T06:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-03-28T06:00:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 53, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 90.035, "Lap1Overtakes": 0, "Lap1Gain": -5, "FastestLapRank": 1},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 3, "Position": 2, "Status": "Finished", "Laps": 53, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 3, "Q1Seconds": 90.2, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 5},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 4, "Position": 3, "Status": "Finished", "Laps": 53, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 4, "Q1Seconds": 89.91499999999999, "Lap1Overtakes": 1, "Lap1Gain": 2, "FastestLapRank": 3},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 2, "Position": 4, "Status": "Finished", "Laps": 53, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 2, "Q1Seconds": 89.967, "Lap1Overtakes": 1, "Lap1Gain": -2, "FastestLapRank": 2},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 5, "Position": 5, "Status": "Finished", "Laps": 53, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 5, "Q1Seconds": 90.401, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 6},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 6, "Position": 6, "Status": "Finished", "Laps": 53, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 6, "Q1Seconds": 90.309, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 4},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 7, "Position": 7, "Status": "Finished", "Laps": 53, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 7, "Q1Seconds": 90.584, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 9},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 11, "Position": 8, "Status": "Finished", "Laps": 53, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 11, "Q1Seconds": 90.519, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 14, "Position": 9, "Status": "Finished", "Laps": 53, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 14, "Q1Seconds": 90.657, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 13},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 12, "Position": 10, "Status": "Finished", "Laps": 53, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 12, "Q1Seconds": 90.91499999999999, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 14},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 13, "Position": 11, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 13, "Q1Seconds": 90.358, "Lap1Overtakes": 0, "Lap1Gain": -6, "FastestLapRank": 10},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 8, "Position": 12, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 8, "Q1Seconds": 90.662, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 11},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 9, "Position": 13, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 9, "Q1Seconds": 90.35900000000001, "Lap1Overtakes": 1, "Lap1Gain": -4, "FastestLapRank": 12},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 10, "Position": 14, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 10, "Q1Seconds": 90.781, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 15},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 16, "Position": 15, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 16, "Q1Seconds": 90.92699999999999, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 17},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 15, "Position": 16, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 15, "Q1Seconds": 90.931, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 16},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 19, "Position": 17, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 19, "Q1Seconds": 92.206, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 19},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 21, "Position": 18, "Status": "Lapped", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 21, "Q1Seconds": 92.646, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 20},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 20, "Position": 19, "Status": "Lapped", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 20, "Q1Seconds": 92.33, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 21},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 17, "Position": 20, "Status": "Lapped", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 17, "Q1Seconds": 91.088, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 7},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 21, "Status": "Retired", "Laps": 30, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 22, "Q1Seconds": 92.92, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 22},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 18, "Position": 22, "Status": "Retired", "Laps": 20, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 18, "Q1Seconds": 91.09, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 18}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "PIA",
+     "LEC",
+     "RUS",
+     "NOR"
+    ],
+    "pole": "ANT",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "LAW"
+    ],
+    "biggest_loser": [
+     "HAD",
+     "BOR",
+     "LIN",
+     "BEA"
+    ],
+    "biggest_gainer_classified": [
+     "LAW"
+    ],
+    "biggest_loser_classified": [
+     "HAD",
+     "BOR",
+     "LIN"
+    ],
+    "lap1_shaker": [
+     "SAI",
+     "BEA"
+    ],
+    "q1_basement": "STR",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 37.0},
+     {"Team": "McLaren", "Points": 28.0},
+     {"Team": "Ferrari", "Points": 23.0},
+     {"Team": "Alpine", "Points": 6.0},
+     {"Team": "Red Bull Racing", "Points": 4.0},
+     {"Team": "Racing Bulls", "Points": 2.0},
+     {"Team": "Haas F1 Team", "Points": 1.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Ferrari"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 3,
+      "McLaren": 3,
+      "Ferrari": 3,
+      "Alpine": 9,
+      "Red Bull Racing": 4,
+      "Racing Bulls": 5,
+      "Haas F1 Team": 20,
+      "Audi": 2,
+      "Williams": 5,
+      "Cadillac": 2,
+      "Aston Martin": 20
+     },
+     "teams": [
+      "Audi",
+      "Cadillac"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "BOR",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "BEA"
+     ],
+     "teams": [
+      "Haas F1 Team"
+     ],
+     "lap": 21,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "LEC",
+     "HAM",
+     "NOR",
+     "PIA",
+     "BEA",
+     "GAS",
+     "VER",
+     "LAW",
+     "LIN",
+     "HAD",
+     "BOR",
+     "SAI",
+     "OCO",
+     "COL",
+     "HUL",
+     "ALB",
+     "BOT",
+     "PER",
+     "ALO",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Haas F1 Team",
+     "Alpine",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Audi",
+     "Williams",
+     "Cadillac",
+     "Aston Martin"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Miami Grand Prix",
+   "Round": 4,
+   "RaceStartUtc": "2026-05-03T17:00:00Z",
+   "QualifyingStartUtc": "2026-05-02T20:00:00Z",
+   "SprintQualifyingStartUtc": "2026-05-01T20:30:00Z",
+   "LockUtc": "2026-05-01T20:30:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 57, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 88.65299999999999, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 3},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 4, "Position": 2, "Status": "Finished", "Laps": 57, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 4, "Q1Seconds": 89.18299999999999, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 1},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 7, "Position": 3, "Status": "Finished", "Laps": 57, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 7, "Q1Seconds": 89.92, "Lap1Overtakes": 4, "Lap1Gain": 3, "FastestLapRank": 2},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 5, "Position": 4, "Status": "Finished", "Laps": 57, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 5, "Q1Seconds": 89.492, "Lap1Overtakes": 3, "Lap1Gain": 0, "FastestLapRank": 4},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 2, "Position": 5, "Status": "Finished", "Laps": 57, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 2, "Q1Seconds": 89.099, "Lap1Overtakes": 3, "Lap1Gain": -7, "FastestLapRank": 9},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 6, "Position": 6, "Status": "Finished", "Laps": 57, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 6, "Q1Seconds": 89.483, "Lap1Overtakes": 4, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 8, "Position": 7, "Status": "Finished", "Laps": 57, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 8, "Q1Seconds": 89.584, "Lap1Overtakes": 5, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 3, "Position": 8, "Status": "Finished", "Laps": 57, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -5, "QualiPosition": 3, "Q1Seconds": 88.938, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 5},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 13, "Position": 9, "Status": "Finished", "Laps": 57, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 13, "Q1Seconds": 89.53999999999999, "Lap1Overtakes": 6, "Lap1Gain": 2, "FastestLapRank": 7},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 15, "Position": 10, "Status": "Finished", "Laps": 57, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 15, "Q1Seconds": 89.72, "Lap1Overtakes": 6, "Lap1Gain": 5, "FastestLapRank": 13},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 12, "Position": 11, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 12, "Q1Seconds": 89.34, "Lap1Overtakes": 4, "Lap1Gain": -2, "FastestLapRank": 12},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 21, "Position": 12, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 9, "QualiPosition": 21, "Q1Seconds": 93.737, "Lap1Overtakes": 8, "Lap1Gain": 3, "FastestLapRank": 10},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 14, "Position": 13, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 14, "Q1Seconds": 89.838, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 11},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 16, "Position": 14, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 16, "Q1Seconds": 90.133, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 14},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 17, "Position": 15, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 17, "Q1Seconds": 91.098, "Lap1Overtakes": 5, "Lap1Gain": -3, "FastestLapRank": 16},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 20, "Position": 16, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 20, "Q1Seconds": 91.967, "Lap1Overtakes": 7, "Lap1Gain": 3, "FastestLapRank": 21},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 18, "Position": 17, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 18, "Q1Seconds": 91.164, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 17},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 19, "Position": 18, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 19, "Q1Seconds": 91.629, "Lap1Overtakes": 4, "Lap1Gain": -2, "FastestLapRank": 22},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 10, "Position": 19, "Status": "Retired", "Laps": 7, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -9, "QualiPosition": 10, "Q1Seconds": 89.645, "Lap1Overtakes": 2, "Lap1Gain": -12, "FastestLapRank": 15},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 11, "Position": 20, "Status": "Retired", "Laps": 6, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -9, "QualiPosition": 11, "Q1Seconds": 89.595, "Lap1Overtakes": 5, "Lap1Gain": 3, "FastestLapRank": 18},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 9, "Position": 21, "Status": "Retired", "Laps": 4, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -12, "QualiPosition": 9, "Q1Seconds": 89.914, "Lap1Overtakes": 3, "Lap1Gain": -3, "FastestLapRank": 20},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 22, "Position": 22, "Status": "Retired", "Laps": 4, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 22, "Q1Seconds": null, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 19}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "NOR",
+     "PIA",
+     "RUS",
+     "VER"
+    ],
+    "pole": "ANT",
+    "fastest_lap": "NOR",
+    "biggest_gainer": [
+     "BOR"
+    ],
+    "biggest_loser": [
+     "GAS"
+    ],
+    "biggest_gainer_classified": [
+     "BOR"
+    ],
+    "biggest_loser_classified": [
+     "LEC"
+    ],
+    "lap1_shaker": [
+     "BOR"
+    ],
+    "q1_basement": "BOR",
+    "q1_no_time": [
+     "HAD"
+    ],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 37.0},
+     {"Team": "McLaren", "Points": 33.0},
+     {"Team": "Ferrari", "Points": 12.0},
+     {"Team": "Red Bull Racing", "Points": 10.0},
+     {"Team": "Alpine", "Points": 6.0},
+     {"Team": "Williams", "Points": 3.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Racing Bulls", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Racing Bulls"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 3,
+      "McLaren": 1,
+      "Red Bull Racing": 20,
+      "Ferrari": 2,
+      "Alpine": 20,
+      "Williams": 1,
+      "Haas F1 Team": 2,
+      "Audi": 20,
+      "Racing Bulls": 20,
+      "Aston Martin": 2,
+      "Cadillac": 2
+     },
+     "teams": [
+      "McLaren",
+      "Williams"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "PER",
+     "BOT",
+     "HUL"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "HAD"
+     ],
+     "teams": [
+      "Red Bull Racing"
+     ],
+     "lap": 5,
+     "void": false,
+     "none": false,
+     "stop_times": {
+      "GAS": "2026-05-03T17:11:59Z",
+      "HAD": "2026-05-03T17:11:40Z"
+     },
+     "gap_seconds": 19.2,
+     "same_incident": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "LEC",
+     "NOR",
+     "HAM",
+     "PIA",
+     "VER",
+     "BEA",
+     "GAS",
+     "LAW",
+     "COL",
+     "LIN",
+     "HAD",
+     "SAI",
+     "BOR",
+     "OCO",
+     "ALB",
+     "HUL",
+     "BOT",
+     "PER",
+     "ALO",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Alpine",
+     "Haas F1 Team",
+     "Racing Bulls",
+     "Williams",
+     "Audi",
+     "Cadillac",
+     "Aston Martin"
+    ]
+   },
+   "notes": [
+    "no Q1 time: HAD"
+   ]
+  },
+  {
+   "EventName": "Canadian Grand Prix",
+   "Round": 5,
+   "RaceStartUtc": "2026-05-24T20:00:00Z",
+   "QualifyingStartUtc": "2026-05-23T20:00:00Z",
+   "SprintQualifyingStartUtc": "2026-05-22T20:30:00Z",
+   "LockUtc": "2026-05-22T20:30:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 2, "Position": 1, "Status": "Finished", "Laps": 68, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 2, "Q1Seconds": 73.38, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 5, "Position": 2, "Status": "Finished", "Laps": 68, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 5, "Q1Seconds": 73.767, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 3},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 6, "Position": 3, "Status": "Finished", "Laps": 68, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 6, "Q1Seconds": 74.06700000000001, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 8, "Position": 4, "Status": "Finished", "Laps": 68, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 8, "Q1Seconds": 73.825, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 5},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 7, "Position": 5, "Status": "Lapped", "Laps": 67, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 7, "Q1Seconds": 73.654, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 4},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 10, "Position": 6, "Status": "Lapped", "Laps": 67, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 10, "Q1Seconds": 74.466, "Lap1Overtakes": 1, "Lap1Gain": 2, "FastestLapRank": 8},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 12, "Position": 7, "Status": "Lapped", "Laps": 67, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 12, "Q1Seconds": 74.346, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 10},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 14, "Position": 8, "Status": "Lapped", "Laps": 67, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 14, "Q1Seconds": 74.69800000000001, "Lap1Overtakes": 5, "Lap1Gain": 2, "FastestLapRank": 6},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 15, "Position": 9, "Status": "Lapped", "Laps": 67, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 15, "Q1Seconds": 74.276, "Lap1Overtakes": 4, "Lap1Gain": -1, "FastestLapRank": 12},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 16, "Position": 10, "Status": "Lapped", "Laps": 67, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 16, "Q1Seconds": 74.449, "Lap1Overtakes": 5, "Lap1Gain": 5, "FastestLapRank": 13},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 4, "Position": 11, "Status": "Lapped", "Laps": 66, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -7, "QualiPosition": 4, "Q1Seconds": 73.559, "Lap1Overtakes": 0, "Lap1Gain": -17, "FastestLapRank": 7},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 11, "Position": 12, "Status": "Lapped", "Laps": 66, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 11, "Q1Seconds": 74.562, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 15},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 13, "Position": 13, "Status": "Lapped", "Laps": 66, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 13, "Q1Seconds": 74.775, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 14},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 17, "Position": 14, "Status": "Lapped", "Laps": 66, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 17, "Q1Seconds": 74.845, "Lap1Overtakes": 4, "Lap1Gain": 2, "FastestLapRank": 16},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 15, "Status": "Lapped", "Laps": 64, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 21, "Q1Seconds": 76.195, "Lap1Overtakes": 1, "Lap1Gain": 2, "FastestLapRank": 20},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 21, "Position": 16, "Status": "Lapped", "Laps": 64, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 22, "Q1Seconds": 76.27199999999999, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 19},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 20, "Position": 17, "Status": "Retired", "Laps": 39, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 20, "Q1Seconds": 75.429, "Lap1Overtakes": 4, "Lap1Gain": 3, "FastestLapRank": 17},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 3, "Position": 18, "Status": "Retired", "Laps": 38, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -15, "QualiPosition": 3, "Q1Seconds": 73.503, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 11},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 1, "Position": 19, "Status": "Retired", "Laps": 29, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -18, "QualiPosition": 1, "Q1Seconds": 73.953, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 9},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 19, "Position": 20, "Status": "Retired", "Laps": 23, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 19, "Q1Seconds": 75.196, "Lap1Overtakes": 6, "Lap1Gain": 5, "FastestLapRank": 21},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 18, "Position": 21, "Status": "Retired", "Laps": 11, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 18, "Q1Seconds": 74.851, "Lap1Overtakes": 4, "Lap1Gain": -1, "FastestLapRank": 18},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 9, "Position": 22, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 9, "Q1Seconds": 73.895, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "HAM",
+     "VER",
+     "LEC",
+     "HAD"
+    ],
+    "pole": "RUS",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "STR"
+    ],
+    "biggest_loser": [
+     "RUS"
+    ],
+    "biggest_gainer_classified": [
+     "STR"
+    ],
+    "biggest_loser_classified": [
+     "PIA"
+    ],
+    "lap1_shaker": [
+     "ALO"
+    ],
+    "q1_basement": "BOT",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Ferrari", "Points": 30.0},
+     {"Team": "Mercedes", "Points": 25.0},
+     {"Team": "Red Bull Racing", "Points": 25.0},
+     {"Team": "Alpine", "Points": 12.0},
+     {"Team": "Racing Bulls", "Points": 6.0},
+     {"Team": "Williams", "Points": 2.0},
+     {"Team": "Haas F1 Team", "Points": 1.0},
+     {"Team": "McLaren", "Points": 0.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Racing Bulls"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 20,
+      "Ferrari": 2,
+      "Red Bull Racing": 2,
+      "Alpine": 2,
+      "Racing Bulls": 20,
+      "Williams": 20,
+      "Haas F1 Team": 4,
+      "McLaren": 20,
+      "Audi": 1,
+      "Aston Martin": 20,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Audi"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "BOR",
+     "BOT",
+     "PER"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "ALB"
+     ],
+     "teams": [
+      "Williams"
+     ],
+     "lap": 12,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "LEC",
+     "HAM",
+     "NOR",
+     "PIA",
+     "VER",
+     "GAS",
+     "BEA",
+     "LAW",
+     "COL",
+     "HAD",
+     "SAI",
+     "LIN",
+     "BOR",
+     "OCO",
+     "ALB",
+     "HUL",
+     "BOT",
+     "PER",
+     "STR",
+     "ALO"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Alpine",
+     "Racing Bulls",
+     "Haas F1 Team",
+     "Williams",
+     "Audi",
+     "Cadillac",
+     "Aston Martin"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Monaco Grand Prix",
+   "Round": 6,
+   "RaceStartUtc": "2026-06-07T13:00:00Z",
+   "QualifyingStartUtc": "2026-06-06T14:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-06-06T14:00:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 78, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 73.599, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 3, "Position": 2, "Status": "Finished", "Laps": 78, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 3, "Q1Seconds": 73.777, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 5, "Position": 3, "Status": "Finished", "Laps": 78, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 5, "Q1Seconds": 74.408, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 4},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 7, "Position": 4, "Status": "Finished", "Laps": 78, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 7, "Q1Seconds": 74.159, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 7},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 10, "Position": 5, "Status": "Finished", "Laps": 78, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 10, "Q1Seconds": 74.498, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 5},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 15, "Position": 6, "Status": "Finished", "Laps": 78, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 9, "QualiPosition": 15, "Q1Seconds": 74.685, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 8},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 9, "Position": 7, "Status": "Finished", "Laps": 78, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 9, "Q1Seconds": 74.469, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 3},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 11, "Position": 8, "Status": "Finished", "Laps": 78, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 11, "Q1Seconds": 74.321, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 12},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 17, "Position": 9, "Status": "Finished", "Laps": 78, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 8, "QualiPosition": 17, "Q1Seconds": 74.722, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 15},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 21, "Position": 10, "Status": "Finished", "Laps": 78, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 11, "QualiPosition": 21, "Q1Seconds": 75.349, "Lap1Overtakes": 4, "Lap1Gain": 4, "FastestLapRank": 16},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 16, "Position": 11, "Status": "Finished", "Laps": 78, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 16, "Q1Seconds": 74.68299999999999, "Lap1Overtakes": 2, "Lap1Gain": -4, "FastestLapRank": 13},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 6, "Position": 12, "Status": "Finished", "Laps": 78, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -6, "QualiPosition": 6, "Q1Seconds": 74.214, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 6},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 13, "Position": 13, "Status": "Finished", "Laps": 78, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 13, "Q1Seconds": 73.923, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 11},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 14, "Position": 14, "Status": "Finished", "Laps": 78, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 14, "Q1Seconds": 74.57300000000001, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 18, "Position": 15, "Status": "Finished", "Laps": 78, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 18, "Q1Seconds": 74.747, "Lap1Overtakes": 5, "Lap1Gain": 4, "FastestLapRank": 14},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 12, "Position": 16, "Status": "Retired", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 12, "Q1Seconds": 74.348, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 18},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 4, "Position": 17, "Status": "Retired", "Laps": 64, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -13, "QualiPosition": 4, "Q1Seconds": 73.293, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 9},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 18, "Status": "Retired", "Laps": 56, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 22, "Q1Seconds": 76.061, "Lap1Overtakes": 4, "Lap1Gain": 4, "FastestLapRank": 20},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 8, "Position": 19, "Status": "Retired", "Laps": 43, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -11, "QualiPosition": 8, "Q1Seconds": 73.63, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 17},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 19, "Position": 20, "Status": "Retired", "Laps": 27, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 19, "Q1Seconds": 74.814, "Lap1Overtakes": 2, "Lap1Gain": -2, "FastestLapRank": 19},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 20, "Position": 21, "Status": "Retired", "Laps": 15, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 20, "Q1Seconds": 75.283, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 21},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 2, "Position": 22, "Status": "Retired", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -20, "QualiPosition": 2, "Q1Seconds": 73.49, "Lap1Overtakes": 0, "Lap1Gain": null, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "HAM",
+     "HAD",
+     "PIA",
+     "LAW"
+    ],
+    "pole": "ANT",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "ALO"
+    ],
+    "biggest_loser": [
+     "VER"
+    ],
+    "biggest_gainer_classified": [
+     "ALO"
+    ],
+    "biggest_loser_classified": [
+     "RUS"
+    ],
+    "lap1_shaker": [
+     "PER"
+    ],
+    "q1_basement": "STR",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 25.0},
+     {"Team": "Ferrari", "Points": 18.0},
+     {"Team": "Racing Bulls", "Points": 18.0},
+     {"Team": "Red Bull Racing", "Points": 15.0},
+     {"Team": "McLaren", "Points": 12.0},
+     {"Team": "Alpine", "Points": 6.0},
+     {"Team": "Williams", "Points": 4.0},
+     {"Team": "Haas F1 Team", "Points": 2.0},
+     {"Team": "Aston Martin", "Points": 1.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Mercedes"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 11,
+      "Ferrari": 20,
+      "Red Bull Racing": 20,
+      "McLaren": 20,
+      "Racing Bulls": 1,
+      "Alpine": 7,
+      "Williams": 20,
+      "Haas F1 Team": 20,
+      "Aston Martin": 20,
+      "Audi": 2,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Racing Bulls"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "HUL",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "VER"
+     ],
+     "teams": [
+      "Red Bull Racing"
+     ],
+     "lap": 1,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "HAM",
+     "RUS",
+     "LEC",
+     "PIA",
+     "NOR",
+     "VER",
+     "HAD",
+     "LAW",
+     "GAS",
+     "BEA",
+     "COL",
+     "LIN",
+     "SAI",
+     "ALB",
+     "OCO",
+     "BOR",
+     "ALO",
+     "HUL",
+     "BOT",
+     "PER",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Alpine",
+     "Racing Bulls",
+     "Haas F1 Team",
+     "Williams",
+     "Audi",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Barcelona Grand Prix",
+   "Round": 7,
+   "RaceStartUtc": "2026-06-14T13:00:00Z",
+   "QualifyingStartUtc": "2026-06-13T14:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-06-13T14:00:00Z",
+   "drivers": [
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 2, "Position": 1, "Status": "Finished", "Laps": 66, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 2, "Q1Seconds": 75.625, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 1, "Position": 2, "Status": "Finished", "Laps": 66, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 1, "Q1Seconds": 75.717, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 4, "Position": 3, "Status": "Finished", "Laps": 66, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 4, "Q1Seconds": 76.287, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 4},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 5, "Position": 4, "Status": "Finished", "Laps": 66, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 5, "Q1Seconds": 76.352, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 3},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 7, "Position": 5, "Status": "Finished", "Laps": 66, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 7, "Q1Seconds": 76.138, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 6, "Position": 6, "Status": "Lapped", "Laps": 65, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 6, "Q1Seconds": 76.42699999999999, "Lap1Overtakes": 4, "Lap1Gain": -8, "FastestLapRank": 2},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 14, "Position": 7, "Status": "Lapped", "Laps": 65, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 14, "Q1Seconds": 76.599, "Lap1Overtakes": 7, "Lap1Gain": 2, "FastestLapRank": 13},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 8, "Position": 8, "Status": "Lapped", "Laps": 65, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 8, "Q1Seconds": 76.673, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 17},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 11, "Position": 9, "Status": "Lapped", "Laps": 65, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 11, "Q1Seconds": 76.425, "Lap1Overtakes": 7, "Lap1Gain": 2, "FastestLapRank": 12},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 13, "Position": 10, "Status": "Lapped", "Laps": 65, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 13, "Q1Seconds": 76.59, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 16},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 12, "Position": 11, "Status": "Lapped", "Laps": 64, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 12, "Q1Seconds": 76.616, "Lap1Overtakes": 5, "Lap1Gain": -5, "FastestLapRank": 9},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 16, "Position": 12, "Status": "Lapped", "Laps": 64, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 16, "Q1Seconds": 76.881, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 14},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 17, "Position": 13, "Status": "Lapped", "Laps": 64, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 17, "Q1Seconds": 77.07300000000001, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 19, "Position": 14, "Status": "Lapped", "Laps": 63, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 19, "Q1Seconds": 77.545, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 18},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 10, "Position": 15, "Status": "Retired", "Laps": 62, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -5, "QualiPosition": 10, "Q1Seconds": 75.964, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 5},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 3, "Position": 16, "Status": "Retired", "Laps": 61, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -13, "QualiPosition": 3, "Q1Seconds": 75.977, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 7},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 15, "Position": 17, "Status": "Retired", "Laps": 60, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 15, "Q1Seconds": 76.571, "Lap1Overtakes": 6, "Lap1Gain": 0, "FastestLapRank": 15},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 18, "Position": 18, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 18, "Q1Seconds": 77.424, "Lap1Overtakes": 3, "Lap1Gain": 0, "FastestLapRank": 11},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 22, "Position": 19, "Status": "Retired", "Laps": 37, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 22, "Q1Seconds": 78.815, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 20},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 9, "Position": 20, "Status": "Retired", "Laps": 29, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -11, "QualiPosition": 9, "Q1Seconds": 76.066, "Lap1Overtakes": 3, "Lap1Gain": -1, "FastestLapRank": 19},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 20, "Position": 21, "Status": "Retired", "Laps": 15, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 20, "Q1Seconds": 77.757, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 21},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 21, "Position": 22, "Status": "Retired", "Laps": 5, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 21, "Q1Seconds": 78.758, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 22}
+   ],
+   "outcomes": {
+    "top5": [
+     "HAM",
+     "RUS",
+     "NOR",
+     "VER",
+     "PIA"
+    ],
+    "pole": "RUS",
+    "fastest_lap": "HAM",
+    "biggest_gainer": [
+     "GAS"
+    ],
+    "biggest_loser": [
+     "ANT"
+    ],
+    "biggest_gainer_classified": [
+     "GAS"
+    ],
+    "biggest_loser_classified": [
+     "ANT"
+    ],
+    "lap1_shaker": [
+     "GAS",
+     "LIN"
+    ],
+    "q1_basement": "ALO",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Ferrari", "Points": 25.0},
+     {"Team": "McLaren", "Points": 25.0},
+     {"Team": "Red Bull Racing", "Points": 20.0},
+     {"Team": "Mercedes", "Points": 18.0},
+     {"Team": "Alpine", "Points": 7.0},
+     {"Team": "Racing Bulls", "Points": 6.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "McLaren"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Ferrari": 20,
+      "Mercedes": 20,
+      "McLaren": 2,
+      "Red Bull Racing": 2,
+      "Alpine": 3,
+      "Racing Bulls": 1,
+      "Audi": 20,
+      "Williams": 20,
+      "Haas F1 Team": 20,
+      "Cadillac": 20,
+      "Aston Martin": 20
+     },
+     "teams": [
+      "Racing Bulls"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "PER",
+     "HUL",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "STR"
+     ],
+     "teams": [
+      "Aston Martin"
+     ],
+     "lap": 6,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "HAM",
+     "RUS",
+     "LEC",
+     "NOR",
+     "PIA",
+     "VER",
+     "HAD",
+     "GAS",
+     "LAW",
+     "BEA",
+     "COL",
+     "LIN",
+     "SAI",
+     "ALB",
+     "OCO",
+     "BOR",
+     "ALO",
+     "HUL",
+     "BOT",
+     "PER",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Alpine",
+     "Racing Bulls",
+     "Haas F1 Team",
+     "Williams",
+     "Audi",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": [
+    "running at the flag but not classified (not a DNF): ALB"
+   ]
+  },
+  {
+   "EventName": "Austrian Grand Prix",
+   "Round": 8,
+   "RaceStartUtc": "2026-06-28T13:00:00Z",
+   "QualifyingStartUtc": "2026-06-27T14:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-06-27T14:00:00Z",
+   "drivers": [
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 71, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 67.398, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 5, "Position": 2, "Status": "Finished", "Laps": 71, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 5, "Q1Seconds": 67.407, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 2},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 4, "Position": 3, "Status": "Finished", "Laps": 71, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 4, "Q1Seconds": 67.083, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 7, "Position": 4, "Status": "Finished", "Laps": 71, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 7, "Q1Seconds": 67.487, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 3},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 3, "Position": 5, "Status": "Finished", "Laps": 71, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 3, "Q1Seconds": 67.29, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 7},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 8, "Position": 6, "Status": "Finished", "Laps": 71, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 8, "Q1Seconds": 67.408, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 8},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 6, "Position": 7, "Status": "Finished", "Laps": 71, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 6, "Q1Seconds": 67.259, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 5},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 2, "Position": 8, "Status": "Finished", "Laps": 71, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -6, "QualiPosition": 2, "Q1Seconds": 67.543, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 4},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 9, "Position": 9, "Status": "Lapped", "Laps": 70, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 9, "Q1Seconds": 67.385, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 10, "Position": 10, "Status": "Lapped", "Laps": 70, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 10, "Q1Seconds": 67.549, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 11},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 12, "Position": 11, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 12, "Q1Seconds": 68.035, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 14},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 14, "Position": 12, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 14, "Q1Seconds": 68.066, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 12},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 11, "Position": 13, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 11, "Q1Seconds": 68.038, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 9},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 13, "Position": 14, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 13, "Q1Seconds": 68.061, "Lap1Overtakes": 1, "Lap1Gain": -2, "FastestLapRank": 15},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 16, "Position": 15, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 16, "Q1Seconds": 67.894, "Lap1Overtakes": 2, "Lap1Gain": -4, "FastestLapRank": 13},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 15, "Position": 16, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 15, "Q1Seconds": 68.231, "Lap1Overtakes": 4, "Lap1Gain": 3, "FastestLapRank": 17},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 18, "Position": 17, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 18, "Q1Seconds": 68.509, "Lap1Overtakes": 7, "Lap1Gain": 1, "FastestLapRank": 18},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 21, "Position": 18, "Status": "Lapped", "Laps": 68, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 21, "Q1Seconds": 69.94200000000001, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 16},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 19, "Status": "Retired", "Laps": 45, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 22, "Q1Seconds": 70.363, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 20},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 17, "Position": 20, "Status": "Retired", "Laps": 23, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 17, "Q1Seconds": 68.252, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 19},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 19, "Position": 21, "Status": "Retired", "Laps": 4, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 19, "Q1Seconds": 68.945, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 21},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 20, "Position": 22, "Status": "Retired", "Laps": 2, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 20, "Q1Seconds": 69.03, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "RUS",
+     "VER",
+     "ANT",
+     "PIA",
+     "HAM"
+    ],
+    "pole": "RUS",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "VER",
+     "PIA",
+     "ALO",
+     "STR"
+    ],
+    "biggest_loser": [
+     "LEC"
+    ],
+    "biggest_gainer_classified": [
+     "VER",
+     "PIA",
+     "ALO"
+    ],
+    "biggest_loser_classified": [
+     "LEC"
+    ],
+    "lap1_shaker": [
+     "ALB"
+    ],
+    "q1_basement": "STR",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 40.0},
+     {"Team": "Red Bull Racing", "Points": 26.0},
+     {"Team": "McLaren", "Points": 18.0},
+     {"Team": "Ferrari", "Points": 14.0},
+     {"Team": "Racing Bulls", "Points": 3.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Alpine", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Racing Bulls"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 2,
+      "Red Bull Racing": 4,
+      "McLaren": 3,
+      "Ferrari": 3,
+      "Racing Bulls": 1,
+      "Audi": 1,
+      "Alpine": 2,
+      "Haas F1 Team": 2,
+      "Williams": 20,
+      "Aston Martin": 20,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Racing Bulls",
+      "Audi"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "HUL",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "BOT"
+     ],
+     "teams": [
+      "Cadillac"
+     ],
+     "lap": 3,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "PIA",
+     "NOR",
+     "LEC",
+     "VER",
+     "HAD",
+     "LAW",
+     "GAS",
+     "BEA",
+     "COL",
+     "LIN",
+     "SAI",
+     "ALB",
+     "OCO",
+     "BOR",
+     "ALO",
+     "HUL",
+     "BOT",
+     "PER",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Williams",
+     "Audi",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "British Grand Prix",
+   "Round": 9,
+   "RaceStartUtc": "2026-07-05T14:00:00Z",
+   "QualifyingStartUtc": "2026-07-04T15:00:00Z",
+   "SprintQualifyingStartUtc": "2026-07-03T15:30:00Z",
+   "LockUtc": "2026-07-03T15:30:00Z",
+   "drivers": [
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 2, "Position": 1, "Status": "Finished", "Laps": 52, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 2, "Q1Seconds": 89.53399999999999, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 4, "Position": 2, "Status": "Finished", "Laps": 52, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 4, "Q1Seconds": 89.985, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 5},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 3, "Position": 3, "Status": "Finished", "Laps": 52, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 3, "Q1Seconds": 89.644, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 4},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 6, "Position": 4, "Status": "Finished", "Laps": 52, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 6, "Q1Seconds": 90.186, "Lap1Overtakes": 3, "Lap1Gain": -1, "FastestLapRank": 6},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 5, "Position": 5, "Status": "Finished", "Laps": 52, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 5, "Q1Seconds": 89.276, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 3},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 10, "Position": 6, "Status": "Finished", "Laps": 52, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 10, "Q1Seconds": 89.3, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 12},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 9, "Position": 7, "Status": "Finished", "Laps": 52, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 9, "Q1Seconds": 89.661, "Lap1Overtakes": 4, "Lap1Gain": 0, "FastestLapRank": 11},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 11, "Position": 8, "Status": "Finished", "Laps": 52, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 11, "Q1Seconds": 90.269, "Lap1Overtakes": 2, "Lap1Gain": -2, "FastestLapRank": 13},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 19, "Position": 9, "Status": "Finished", "Laps": 52, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 10, "QualiPosition": 19, "Q1Seconds": 91.321, "Lap1Overtakes": 4, "Lap1Gain": 3, "FastestLapRank": 16},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 15, "Position": 10, "Status": "Finished", "Laps": 52, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 12, "Q1Seconds": 90.345, "Lap1Overtakes": 5, "Lap1Gain": 3, "FastestLapRank": 15},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 8, "Position": 11, "Status": "Finished", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 8, "Q1Seconds": 89.971, "Lap1Overtakes": 2, "Lap1Gain": -6, "FastestLapRank": 9},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 13, "Position": 12, "Status": "Finished", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 14, "Q1Seconds": 90.57, "Lap1Overtakes": 0, "Lap1Gain": -7, "FastestLapRank": 17},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 17, "Position": 13, "Status": "Finished", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 17, "Q1Seconds": 90.68, "Lap1Overtakes": 7, "Lap1Gain": 6, "FastestLapRank": 18},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 20, "Position": 14, "Status": "Finished", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 20, "Q1Seconds": 91.451, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 19},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 1, "Position": 15, "Status": "Finished", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -14, "QualiPosition": 1, "Q1Seconds": 89.719, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 1},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 18, "Position": 16, "Status": "Finished", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 18, "Q1Seconds": 91.227, "Lap1Overtakes": 3, "Lap1Gain": 0, "FastestLapRank": 21},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 14, "Position": 17, "Status": "Lapped", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 15, "Q1Seconds": 90.562, "Lap1Overtakes": 5, "Lap1Gain": 4, "FastestLapRank": 7},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 21, "Position": 18, "Status": "Lapped", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 22, "Q1Seconds": 93.025, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 20},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 19, "Status": "Lapped", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 21, "Q1Seconds": 92.863, "Lap1Overtakes": 4, "Lap1Gain": 3, "FastestLapRank": 22},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 7, "Position": 20, "Status": "Retired", "Laps": 46, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -13, "QualiPosition": 7, "Q1Seconds": 89.549, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 16, "Position": 21, "Status": "Retired", "Laps": 43, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -5, "QualiPosition": 16, "Q1Seconds": 90.638, "Lap1Overtakes": 0, "Lap1Gain": -6, "FastestLapRank": 14},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 12, "Position": 22, "Status": "Retired", "Laps": 36, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -10, "QualiPosition": 13, "Q1Seconds": 89.539, "Lap1Overtakes": 1, "Lap1Gain": -3, "FastestLapRank": 10}
+   ],
+   "outcomes": {
+    "top5": [
+     "LEC",
+     "RUS",
+     "HAM",
+     "NOR",
+     "HAD"
+    ],
+    "pole": "ANT",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "COL"
+    ],
+    "biggest_loser": [
+     "ANT"
+    ],
+    "biggest_gainer_classified": [
+     "COL"
+    ],
+    "biggest_loser_classified": [
+     "ANT"
+    ],
+    "lap1_shaker": [
+     "OCO"
+    ],
+    "q1_basement": "ALO",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Ferrari", "Points": 40.0},
+     {"Team": "Mercedes", "Points": 18.0},
+     {"Team": "Racing Bulls", "Points": 14.0},
+     {"Team": "McLaren", "Points": 12.0},
+     {"Team": "Red Bull Racing", "Points": 10.0},
+     {"Team": "Audi", "Points": 4.0},
+     {"Team": "Alpine", "Points": 3.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Mercedes"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Ferrari": 2,
+      "Mercedes": 13,
+      "McLaren": 7,
+      "Red Bull Racing": 20,
+      "Racing Bulls": 1,
+      "Audi": 20,
+      "Alpine": 1,
+      "Haas F1 Team": 1,
+      "Cadillac": 2,
+      "Williams": 20,
+      "Aston Martin": 1
+     },
+     "teams": [
+      "Racing Bulls",
+      "Alpine",
+      "Haas F1 Team",
+      "Aston Martin"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "PER",
+     "BOT",
+     "HUL"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "HUL"
+     ],
+     "teams": [
+      "Audi"
+     ],
+     "lap": 37,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "LEC",
+     "NOR",
+     "PIA",
+     "VER",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "BEA",
+     "COL",
+     "BOR",
+     "SAI",
+     "ALB",
+     "OCO",
+     "ALO",
+     "HUL",
+     "BOT",
+     "PER",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Williams",
+     "Audi",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Belgian Grand Prix",
+   "Round": 10,
+   "RaceStartUtc": "2026-07-19T13:00:00Z",
+   "QualifyingStartUtc": "2026-07-18T14:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-07-18T14:00:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 44, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 106.304, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 2},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 4, "Position": 2, "Status": "Finished", "Laps": 44, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 5, "Q1Seconds": 106.27799999999999, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 4},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 2, "Position": 3, "Status": "Finished", "Laps": 44, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 2, "Q1Seconds": 105.93, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 7},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 5, "Position": 4, "Status": "Finished", "Laps": 44, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 6, "Q1Seconds": 106.124, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 5},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 6, "Position": 5, "Status": "Finished", "Laps": 44, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 7, "Q1Seconds": 106.43299999999999, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 6},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 21, "Position": 6, "Status": "Finished", "Laps": 44, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 15, "QualiPosition": 10, "Q1Seconds": 106.062, "Lap1Overtakes": 7, "Lap1Gain": 5, "FastestLapRank": 3},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 13, "Position": 7, "Status": "Finished", "Laps": 44, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 3, "Q1Seconds": 105.86500000000001, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 1},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 8, "Position": 8, "Status": "Finished", "Laps": 44, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 9, "Q1Seconds": 106.60900000000001, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 8},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 7, "Position": 9, "Status": "Finished", "Laps": 44, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 8, "Q1Seconds": 106.191, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 10},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 11, "Position": 10, "Status": "Finished", "Laps": 44, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 13, "Q1Seconds": 106.795, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 14},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 10, "Position": 11, "Status": "Finished", "Laps": 44, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 12, "Q1Seconds": 106.679, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 12},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 9, "Position": 12, "Status": "Finished", "Laps": 44, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 11, "Q1Seconds": 106.501, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 11},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 12, "Position": 13, "Status": "Finished", "Laps": 44, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 14, "Q1Seconds": 106.893, "Lap1Overtakes": 3, "Lap1Gain": -1, "FastestLapRank": 9},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 14, "Position": 14, "Status": "Finished", "Laps": 44, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 16, "Q1Seconds": 107.113, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 13},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 15, "Position": 15, "Status": "Finished", "Laps": 44, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 17, "Q1Seconds": 107.12, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 16},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 19, "Position": 16, "Status": "Finished", "Laps": 44, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 15, "Q1Seconds": 107.08, "Lap1Overtakes": 5, "Lap1Gain": 5, "FastestLapRank": 15},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 16, "Position": 17, "Status": "Finished", "Laps": 44, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 18, "Q1Seconds": 107.801, "Lap1Overtakes": 2, "Lap1Gain": -5, "FastestLapRank": 17},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 17, "Position": 18, "Status": "Lapped", "Laps": 43, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 19, "Q1Seconds": 107.82300000000001, "Lap1Overtakes": 2, "Lap1Gain": -3, "FastestLapRank": 18},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 22, "Position": 19, "Status": "Lapped", "Laps": 42, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 21, "Q1Seconds": 110.00200000000001, "Lap1Overtakes": 6, "Lap1Gain": 5, "FastestLapRank": 19},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 20, "Position": 20, "Status": "Retired", "Laps": 25, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 22, "Q1Seconds": 110.17699999999999, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 21},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 18, "Position": 21, "Status": "Retired", "Laps": 13, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 20, "Q1Seconds": 107.971, "Lap1Overtakes": 4, "Lap1Gain": 0, "FastestLapRank": 20},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 3, "Position": 22, "Status": "Retired", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -19, "QualiPosition": 4, "Q1Seconds": 106.185, "Lap1Overtakes": 2, "Lap1Gain": null, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "LEC",
+     "VER",
+     "HAM",
+     "PIA"
+    ],
+    "pole": "ANT",
+    "fastest_lap": "NOR",
+    "biggest_gainer": [
+     "HAD"
+    ],
+    "biggest_loser": [
+     "RUS"
+    ],
+    "biggest_gainer_classified": [
+     "HAD"
+    ],
+    "biggest_loser_classified": [
+     "LAW"
+    ],
+    "lap1_shaker": [
+     "HAD"
+    ],
+    "q1_basement": "STR",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Ferrari", "Points": 30.0},
+     {"Team": "Mercedes", "Points": 25.0},
+     {"Team": "Red Bull Racing", "Points": 23.0},
+     {"Team": "McLaren", "Points": 16.0},
+     {"Team": "Audi", "Points": 4.0},
+     {"Team": "Racing Bulls", "Points": 2.0},
+     {"Team": "Alpine", "Points": 1.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Ferrari"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 20,
+      "Ferrari": 2,
+      "Red Bull Racing": 3,
+      "McLaren": 2,
+      "Audi": 5,
+      "Racing Bulls": 3,
+      "Alpine": 1,
+      "Haas F1 Team": 3,
+      "Williams": 1,
+      "Cadillac": 20,
+      "Aston Martin": 20
+     },
+     "teams": [
+      "Alpine",
+      "Williams"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "HUL",
+     "BOT",
+     "PER"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "RUS"
+     ],
+     "teams": [
+      "Mercedes"
+     ],
+     "lap": 1,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "HAM",
+     "RUS",
+     "LEC",
+     "NOR",
+     "PIA",
+     "VER",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "SAI",
+     "ALB",
+     "OCO",
+     "ALO",
+     "HUL",
+     "BOT",
+     "PER",
+     "STR"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Williams",
+     "Audi",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Hungarian Grand Prix",
+   "Round": 11,
+   "RaceStartUtc": "2026-07-26T13:00:00Z",
+   "QualifyingStartUtc": "2026-07-25T14:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-07-25T14:00:00Z",
+   "drivers": [
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 70, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 78.277, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 4},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 4, "Position": 2, "Status": "Finished", "Laps": 70, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 6, "Q1Seconds": 78.656, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 7, "Position": 3, "Status": "Finished", "Laps": 70, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 4, "Q1Seconds": 78.726, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 3},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 2, "Position": 4, "Status": "Finished", "Laps": 70, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 3, "Q1Seconds": 78.98400000000001, "Lap1Overtakes": 1, "Lap1Gain": -3, "FastestLapRank": 1},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 5, "Position": 5, "Status": "Finished", "Laps": 70, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 2, "Q1Seconds": 78.73, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 8, "Position": 6, "Status": "Finished", "Laps": 70, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 8, "Q1Seconds": 78.754, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 7},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 6, "Position": 7, "Status": "Finished", "Laps": 70, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 7, "Q1Seconds": 78.856, "Lap1Overtakes": 2, "Lap1Gain": -13, "FastestLapRank": 5},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 11, "Position": 8, "Status": "Lapped", "Laps": 69, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 11, "Q1Seconds": 79.161, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 11},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 10, "Position": 9, "Status": "Lapped", "Laps": 69, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 10, "Q1Seconds": 78.79599999999999, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 12},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 9, "Position": 10, "Status": "Lapped", "Laps": 69, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 9, "Q1Seconds": 79.233, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 20},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 14, "Position": 11, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 14, "Q1Seconds": 79.069, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 15},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 12, "Position": 12, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 12, "Q1Seconds": 79.741, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 6},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 20, "Position": 13, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 20, "Q1Seconds": 80.65899999999999, "Lap1Overtakes": 3, "Lap1Gain": 0, "FastestLapRank": 14},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 16, "Position": 14, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 16, "Q1Seconds": 80.126, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 9},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 13, "Position": 15, "Status": "Lapped", "Laps": 68, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 13, "Q1Seconds": 79.771, "Lap1Overtakes": 3, "Lap1Gain": -1, "FastestLapRank": 13},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 15, "Position": 16, "Status": "Lapped", "Laps": 68, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 15, "Q1Seconds": 80.01, "Lap1Overtakes": 5, "Lap1Gain": 3, "FastestLapRank": 19},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 19, "Position": 17, "Status": "Lapped", "Laps": 68, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 19, "Q1Seconds": 80.658, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 17},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 18, "Position": 18, "Status": "Lapped", "Laps": 68, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 18, "Q1Seconds": 80.621, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 16},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 17, "Position": 19, "Status": "Lapped", "Laps": 68, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 17, "Q1Seconds": 80.233, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 18},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 3, "Position": 20, "Status": "Retired", "Laps": 55, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -17, "QualiPosition": 5, "Q1Seconds": 78.89099999999999, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 10},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 22, "Position": 21, "Status": "Retired", "Laps": 48, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 22, "Q1Seconds": 81.322, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 21},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 21, "Position": 22, "Status": "Retired", "Laps": 13, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 21, "Q1Seconds": 80.886, "Lap1Overtakes": 3, "Lap1Gain": 0, "FastestLapRank": 22}
+   ],
+   "outcomes": {
+    "top5": [
+     "NOR",
+     "VER",
+     "ANT",
+     "LEC",
+     "HAM"
+    ],
+    "pole": "NOR",
+    "fastest_lap": "LEC",
+    "biggest_gainer": [
+     "STR"
+    ],
+    "biggest_loser": [
+     "PIA"
+    ],
+    "biggest_gainer_classified": [
+     "STR"
+    ],
+    "biggest_loser_classified": [
+     "LEC",
+     "COL",
+     "BEA"
+    ],
+    "lap1_shaker": [
+     "OCO"
+    ],
+    "q1_basement": "PER",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Red Bull Racing", "Points": 26.0},
+     {"Team": "McLaren", "Points": 25.0},
+     {"Team": "Ferrari", "Points": 22.0},
+     {"Team": "Mercedes", "Points": 21.0},
+     {"Team": "Racing Bulls", "Points": 5.0},
+     {"Team": "Audi", "Points": 2.0},
+     {"Team": "Alpine", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Racing Bulls"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "McLaren": 20,
+      "Red Bull Racing": 4,
+      "Mercedes": 4,
+      "Ferrari": 1,
+      "Racing Bulls": 2,
+      "Audi": 2,
+      "Alpine": 3,
+      "Aston Martin": 1,
+      "Haas F1 Team": 3,
+      "Williams": 1,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Ferrari",
+      "Aston Martin",
+      "Williams"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "BOR",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "BOT"
+     ],
+     "teams": [
+      "Cadillac"
+     ],
+     "lap": 14,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "HAM",
+     "RUS",
+     "LEC",
+     "NOR",
+     "VER",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "SAI",
+     "ALB",
+     "OCO",
+     "HUL",
+     "ALO",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Dutch Grand Prix",
+   "Round": 12,
+   "RaceStartUtc": "2026-08-23T13:00:00Z",
+   "QualifyingStartUtc": "2026-08-22T14:00:00Z",
+   "SprintQualifyingStartUtc": "2026-08-21T14:30:00Z",
+   "LockUtc": "2026-08-21T14:30:00Z",
+   "drivers": [
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 72, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 72.695, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 3},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 3, "Position": 2, "Status": "Finished", "Laps": 72, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 3, "Q1Seconds": 73.022, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 5},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 2, "Position": 3, "Status": "Finished", "Laps": 72, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 2, "Q1Seconds": 72.924, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 6},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 5, "Position": 4, "Status": "Finished", "Laps": 72, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 5, "Q1Seconds": 72.673, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 4},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 6, "Position": 5, "Status": "Finished", "Laps": 72, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 6, "Q1Seconds": 73.064, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 1},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 4, "Position": 6, "Status": "Finished", "Laps": 72, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 4, "Q1Seconds": 72.61, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 2},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Red Bull Racing", "Grid": 8, "Position": 7, "Status": "Finished", "Laps": 72, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 8, "Q1Seconds": 73.392, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 7},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 13, "Position": 8, "Status": "Lapped", "Laps": 71, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 13, "Q1Seconds": 73.188, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 18, "Position": 9, "Status": "Lapped", "Laps": 71, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 9, "QualiPosition": 18, "Q1Seconds": 73.65, "Lap1Overtakes": 6, "Lap1Gain": 3, "FastestLapRank": 14},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 11, "Position": 10, "Status": "Lapped", "Laps": 71, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 11, "Q1Seconds": 73.115, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 11},
+    {"Driver": "TSU", "DriverNumber": "22", "Team": "Racing Bulls", "Grid": 12, "Position": 11, "Status": "Lapped", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 12, "Q1Seconds": 73.08500000000001, "Lap1Overtakes": 5, "Lap1Gain": 1, "FastestLapRank": 12},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 10, "Position": 12, "Status": "Lapped", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 10, "Q1Seconds": 73.074, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 13},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 9, "Position": 13, "Status": "Lapped", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 9, "Q1Seconds": 73.142, "Lap1Overtakes": 2, "Lap1Gain": -8, "FastestLapRank": 8},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 14, "Position": 14, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 14, "Q1Seconds": 73.322, "Lap1Overtakes": 5, "Lap1Gain": 4, "FastestLapRank": 9},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 22, "Position": 15, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 22, "Q1Seconds": 74.6, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 17},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 17, "Position": 16, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 17, "Q1Seconds": 73.574, "Lap1Overtakes": 3, "Lap1Gain": -2, "FastestLapRank": 16},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 16, "Position": 17, "Status": "Retired", "Laps": 66, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 16, "Q1Seconds": 73.55199999999999, "Lap1Overtakes": 5, "Lap1Gain": 3, "FastestLapRank": 15},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 21, "Position": 18, "Status": "Retired", "Laps": 61, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 21, "Q1Seconds": 74.371, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 19},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 15, "Position": 19, "Status": "Retired", "Laps": 52, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 15, "Q1Seconds": 73.544, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 18},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 19, "Position": 20, "Status": "Retired", "Laps": 45, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 19, "Q1Seconds": 73.818, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 20},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 20, "Position": 21, "Status": "Retired", "Laps": 2, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 20, "Q1Seconds": 73.826, "Lap1Overtakes": 5, "Lap1Gain": 4, "FastestLapRank": null},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 7, "Position": 22, "Status": "Retired", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -15, "QualiPosition": 7, "Q1Seconds": 73.28999999999999, "Lap1Overtakes": 1, "Lap1Gain": null, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "NOR",
+     "ANT",
+     "RUS",
+     "HAM",
+     "LEC"
+    ],
+    "pole": "NOR",
+    "fastest_lap": "LEC",
+    "biggest_gainer": [
+     "ALO"
+    ],
+    "biggest_loser": [
+     "VER"
+    ],
+    "biggest_gainer_classified": [
+     "ALO"
+    ],
+    "biggest_loser_classified": [
+     "BOR"
+    ],
+    "lap1_shaker": [
+     "ALO"
+    ],
+    "q1_basement": "PER",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "McLaren", "Points": 33.0},
+     {"Team": "Mercedes", "Points": 33.0},
+     {"Team": "Ferrari", "Points": 22.0},
+     {"Team": "Red Bull Racing", "Points": 6.0},
+     {"Team": "Audi", "Points": 4.0},
+     {"Team": "Aston Martin", "Points": 2.0},
+     {"Team": "Alpine", "Points": 1.0},
+     {"Team": "Racing Bulls", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Audi"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "McLaren": 5,
+      "Mercedes": 1,
+      "Ferrari": 1,
+      "Red Bull Racing": 20,
+      "Audi": 5,
+      "Aston Martin": 20,
+      "Alpine": 4,
+      "Racing Bulls": 1,
+      "Cadillac": 20,
+      "Williams": 20,
+      "Haas F1 Team": 20
+     },
+     "teams": [
+      "Mercedes",
+      "Ferrari",
+      "Racing Bulls"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "BOR",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "VER"
+     ],
+     "teams": [
+      "Red Bull Racing"
+     ],
+     "lap": 1,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "NOR",
+     "LEC",
+     "VER",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "HUL",
+     "SAI",
+     "ALB",
+     "OCO",
+     "ALO",
+     "TSU",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Italian Grand Prix",
+   "Round": 13,
+   "RaceStartUtc": "2026-09-06T13:00:00Z",
+   "QualifyingStartUtc": "2026-09-05T14:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-09-05T14:00:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 19, "Position": 1, "Status": "Finished", "Laps": 53, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 18, "QualiPosition": 7, "Q1Seconds": 82.758, "Lap1Overtakes": 5, "Lap1Gain": 5, "FastestLapRank": 1},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 2, "Position": 2, "Status": "Finished", "Laps": 53, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 2, "Q1Seconds": 82.779, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 4},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 5, "Position": 3, "Status": "Finished", "Laps": 53, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 6, "Q1Seconds": 82.631, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 8, "Position": 4, "Status": "Finished", "Laps": 53, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 9, "Q1Seconds": 82.65899999999999, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 5},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 6, "Position": 5, "Status": "Finished", "Laps": 53, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 3, "Q1Seconds": 82.924, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 4, "Position": 6, "Status": "Finished", "Laps": 53, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 5, "Q1Seconds": 82.84700000000001, "Lap1Overtakes": 2, "Lap1Gain": -6, "FastestLapRank": 9},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 1, "Position": 7, "Status": "Finished", "Laps": 53, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -6, "QualiPosition": 1, "Q1Seconds": 82.612, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 9, "Position": 8, "Status": "Finished", "Laps": 53, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 10, "Q1Seconds": 82.727, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 14},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 7, "Position": 9, "Status": "Finished", "Laps": 53, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 8, "Q1Seconds": 82.662, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 7},
+    {"Driver": "TSU", "DriverNumber": "22", "Team": "Racing Bulls", "Grid": 15, "Position": 10, "Status": "Finished", "Laps": 53, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 17, "Q1Seconds": 83.755, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 16},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 10, "Position": 11, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 11, "Q1Seconds": 82.946, "Lap1Overtakes": 3, "Lap1Gain": -1, "FastestLapRank": 15},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 12, "Position": 12, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 13, "Q1Seconds": 83.44, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 3},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 13, "Position": 13, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 15, "Q1Seconds": 83.616, "Lap1Overtakes": 2, "Lap1Gain": -3, "FastestLapRank": 12},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Red Bull Racing", "Grid": 22, "Position": 14, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 8, "QualiPosition": 14, "Q1Seconds": 82.989, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 11},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 11, "Position": 15, "Status": "Finished", "Laps": 53, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 12, "Q1Seconds": 82.906, "Lap1Overtakes": 4, "Lap1Gain": 2, "FastestLapRank": 17},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 14, "Position": 16, "Status": "Lapped", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 16, "Q1Seconds": 83.46600000000001, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 13},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 20, "Position": 17, "Status": "Lapped", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 18, "Q1Seconds": 84.356, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 10},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 17, "Position": 18, "Status": "Lapped", "Laps": 52, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 20, "Q1Seconds": 84.595, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 18},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 16, "Position": 19, "Status": "Lapped", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 19, "Q1Seconds": 84.364, "Lap1Overtakes": 2, "Lap1Gain": -5, "FastestLapRank": 19},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 18, "Position": 20, "Status": "Retired", "Laps": 26, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 22, "Q1Seconds": 85.22200000000001, "Lap1Overtakes": 2, "Lap1Gain": -2, "FastestLapRank": 21},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 21, "Position": 21, "Status": "Retired", "Laps": 23, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 21, "Q1Seconds": 85.15, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 20},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 3, "Position": 22, "Status": "Retired", "Laps": 1, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -19, "QualiPosition": 4, "Q1Seconds": 82.902, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "RUS",
+     "VER",
+     "NOR",
+     "PIA"
+    ],
+    "pole": "GAS",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "ANT"
+    ],
+    "biggest_loser": [
+     "LEC"
+    ],
+    "biggest_gainer_classified": [
+     "ANT"
+    ],
+    "biggest_loser_classified": [
+     "GAS"
+    ],
+    "lap1_shaker": [
+     "ANT"
+    ],
+    "q1_basement": "STR",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 43.0},
+     {"Team": "McLaren", "Points": 22.0},
+     {"Team": "Red Bull Racing", "Points": 15.0},
+     {"Team": "Ferrari", "Points": 8.0},
+     {"Team": "Alpine", "Points": 8.0},
+     {"Team": "Racing Bulls", "Points": 5.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Audi"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 1,
+      "Red Bull Racing": 11,
+      "McLaren": 1,
+      "Ferrari": 20,
+      "Alpine": 2,
+      "Racing Bulls": 2,
+      "Audi": 1,
+      "Williams": 4,
+      "Haas F1 Team": 1,
+      "Cadillac": 1,
+      "Aston Martin": 20
+     },
+     "teams": [
+      "Mercedes",
+      "McLaren",
+      "Audi",
+      "Haas F1 Team",
+      "Cadillac"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "HUL",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "LEC"
+     ],
+     "teams": [
+      "Ferrari"
+     ],
+     "lap": 2,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "NOR",
+     "LEC",
+     "VER",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "HUL",
+     "SAI",
+     "ALB",
+     "OCO",
+     "ALO",
+     "TSU",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Spanish Grand Prix",
+   "Round": 14,
+   "RaceStartUtc": "2026-09-13T13:00:00Z",
+   "QualifyingStartUtc": "2026-09-12T14:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-09-12T14:00:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 2, "Position": 1, "Status": "Finished", "Laps": 57, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 2, "Q1Seconds": 93.267, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 2},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 3, "Position": 2, "Status": "Finished", "Laps": 57, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 3, "Q1Seconds": 93.381, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 5},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 1, "Position": 3, "Status": "Finished", "Laps": 57, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 1, "Q1Seconds": 93.469, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 4},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 5, "Position": 4, "Status": "Finished", "Laps": 57, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 5, "Q1Seconds": 93.532, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 3},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 6, "Position": 5, "Status": "Finished", "Laps": 57, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 6, "Q1Seconds": 93.211, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Red Bull Racing", "Grid": 8, "Position": 6, "Status": "Finished", "Laps": 57, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 8, "Q1Seconds": 93.31, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 9, "Position": 7, "Status": "Finished", "Laps": 57, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 9, "Q1Seconds": 93.963, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 9},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 7, "Position": 8, "Status": "Finished", "Laps": 57, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 7, "Q1Seconds": 93.82900000000001, "Lap1Overtakes": 1, "Lap1Gain": -3, "FastestLapRank": 7},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 10, "Position": 9, "Status": "Lapped", "Laps": 56, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 10, "Q1Seconds": 94.34, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 14},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 11, "Position": 10, "Status": "Lapped", "Laps": 56, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 11, "Q1Seconds": 94.417, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 11},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 13, "Position": 11, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 13, "Q1Seconds": 94.667, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 12},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 14, "Position": 12, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 14, "Q1Seconds": 94.24600000000001, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 13},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 12, "Position": 13, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 12, "Q1Seconds": 93.98599999999999, "Lap1Overtakes": 0, "Lap1Gain": -3, "FastestLapRank": 10},
+    {"Driver": "TSU", "DriverNumber": "22", "Team": "Racing Bulls", "Grid": 15, "Position": 14, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 15, "Q1Seconds": 94.311, "Lap1Overtakes": 1, "Lap1Gain": -2, "FastestLapRank": 15},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 16, "Position": 15, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 16, "Q1Seconds": 95.307, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 18},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 22, "Position": 16, "Status": "Lapped", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": null, "Q1Seconds": null, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 8},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 17, "Position": 17, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 18, "Q1Seconds": 95.388, "Lap1Overtakes": 0, "Lap1Gain": -3, "FastestLapRank": 16},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 19, "Position": 18, "Status": "Lapped", "Laps": 54, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 20, "Q1Seconds": 98.011, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 17},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 20, "Position": 19, "Status": "Retired", "Laps": 43, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 17, "Q1Seconds": 95.312, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 20},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 18, "Position": 20, "Status": "Retired", "Laps": 31, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 19, "Q1Seconds": 95.913, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 21},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 21, "Position": 21, "Status": "Retired", "Laps": 12, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": null, "Q1Seconds": null, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 22},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 4, "Position": 22, "Status": "Retired", "Laps": 6, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -18, "QualiPosition": 4, "Q1Seconds": 93.531, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 19}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "VER",
+     "NOR",
+     "LEC",
+     "RUS"
+    ],
+    "pole": "NOR",
+    "fastest_lap": "RUS",
+    "biggest_gainer": [
+     "BEA"
+    ],
+    "biggest_loser": [
+     "HAM"
+    ],
+    "biggest_gainer_classified": [
+     "BEA"
+    ],
+    "biggest_loser_classified": [
+     "NOR"
+    ],
+    "lap1_shaker": [
+     "OCO",
+     "ALB",
+     "SAI",
+     "PER"
+    ],
+    "q1_basement": "BOT",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 35.0},
+     {"Team": "Red Bull Racing", "Points": 26.0},
+     {"Team": "McLaren", "Points": 19.0},
+     {"Team": "Ferrari", "Points": 12.0},
+     {"Team": "Alpine", "Points": 6.0},
+     {"Team": "Racing Bulls", "Points": 2.0},
+     {"Team": "Audi", "Points": 1.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Mercedes"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 4,
+      "Red Bull Racing": 4,
+      "McLaren": 5,
+      "Ferrari": 20,
+      "Alpine": 5,
+      "Racing Bulls": 5,
+      "Audi": 3,
+      "Haas F1 Team": 5,
+      "Williams": 20,
+      "Aston Martin": 20,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Audi"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "BOR",
+     "BOT",
+     "PER"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "HAM"
+     ],
+     "teams": [
+      "Ferrari"
+     ],
+     "lap": 7,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "NOR",
+     "LEC",
+     "VER",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "HUL",
+     "SAI",
+     "ALB",
+     "OCO",
+     "ALO",
+     "TSU",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Azerbaijan Grand Prix",
+   "Round": 15,
+   "RaceStartUtc": "2026-09-26T11:00:00Z",
+   "QualifyingStartUtc": "2026-09-25T12:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-09-25T12:00:00Z",
+   "drivers": [
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 51, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 103.61500000000001, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 8, "Position": 2, "Status": "Finished", "Laps": 51, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 8, "Q1Seconds": 104.041, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 4, "Position": 3, "Status": "Finished", "Laps": 51, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 4, "Q1Seconds": 104.161, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 4},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 2, "Position": 4, "Status": "Finished", "Laps": 51, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 2, "Q1Seconds": 104.36, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 5},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 16, "Position": 5, "Status": "Finished", "Laps": 51, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 11, "QualiPosition": 16, "Q1Seconds": 105.50399999999999, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 3},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 6, "Position": 6, "Status": "Finished", "Laps": 51, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 6, "Q1Seconds": 104.25999999999999, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 15, "Position": 7, "Status": "Finished", "Laps": 51, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 8, "QualiPosition": 15, "Q1Seconds": 105.381, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 13, "Position": 8, "Status": "Finished", "Laps": 51, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 14, "Q1Seconds": 105.039, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 14},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 10, "Position": 9, "Status": "Finished", "Laps": 51, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 11, "Q1Seconds": 105.22800000000001, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 13},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 14, "Position": 10, "Status": "Finished", "Laps": 51, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 9, "Q1Seconds": 105.104, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 9},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 18, "Position": 11, "Status": "Finished", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 18, "Q1Seconds": 105.92, "Lap1Overtakes": 4, "Lap1Gain": 2, "FastestLapRank": 11},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 11, "Position": 12, "Status": "Finished", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 12, "Q1Seconds": 105.535, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 12},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 3, "Position": 13, "Status": "Finished", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -10, "QualiPosition": 3, "Q1Seconds": 105.01400000000001, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 20, "Position": 14, "Status": "Finished", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 20, "Q1Seconds": 106.658, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 15},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 17, "Position": 15, "Status": "Finished", "Laps": 51, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 17, "Q1Seconds": 105.799, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 7},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 19, "Position": 16, "Status": "Retired", "Laps": 49, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 22, "Q1Seconds": 108.28999999999999, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 20},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 9, "Position": 17, "Status": "Retired", "Laps": 36, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -8, "QualiPosition": 10, "Q1Seconds": 105.106, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 19},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 7, "Position": 18, "Status": "Retired", "Laps": 35, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -11, "QualiPosition": 7, "Q1Seconds": 104.489, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 17},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 5, "Position": 19, "Status": "Retired", "Laps": 35, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -14, "QualiPosition": 5, "Q1Seconds": 104.571, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 16},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 12, "Position": 20, "Status": "Retired", "Laps": 29, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -8, "QualiPosition": 13, "Q1Seconds": 105.031, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 18},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 21, "Position": 21, "Status": "Retired", "Laps": 20, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 19, "Q1Seconds": 106.593, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 21},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 22, "Status": "Retired", "Laps": 7, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 21, "Q1Seconds": 107.337, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 22}
+   ],
+   "outcomes": {
+    "top5": [
+     "RUS",
+     "VER",
+     "HAD",
+     "LEC",
+     "ANT"
+    ],
+    "pole": "RUS",
+    "fastest_lap": "RUS",
+    "biggest_gainer": [
+     "ANT"
+    ],
+    "biggest_loser": [
+     "NOR"
+    ],
+    "biggest_gainer_classified": [
+     "ANT"
+    ],
+    "biggest_loser_classified": [
+     "PIA"
+    ],
+    "lap1_shaker": [
+     "HUL"
+    ],
+    "q1_basement": "BOT",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Mercedes", "Points": 35.0},
+     {"Team": "Red Bull Racing", "Points": 33.0},
+     {"Team": "Ferrari", "Points": 20.0},
+     {"Team": "Racing Bulls", "Points": 6.0},
+     {"Team": "Haas F1 Team", "Points": 6.0},
+     {"Team": "Williams", "Points": 1.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "McLaren", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Alpine", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Mercedes"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 4,
+      "Red Bull Racing": 1,
+      "Ferrari": 2,
+      "Racing Bulls": 5,
+      "Haas F1 Team": 1,
+      "Williams": 20,
+      "Audi": 4,
+      "McLaren": 20,
+      "Cadillac": 20,
+      "Alpine": 20,
+      "Aston Martin": 20
+     },
+     "teams": [
+      "Red Bull Racing",
+      "Haas F1 Team"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "PER",
+     "BOR",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "STR"
+     ],
+     "teams": [
+      "Aston Martin"
+     ],
+     "lap": 8,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "NOR",
+     "LEC",
+     "VER",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "HUL",
+     "OCO",
+     "SAI",
+     "ALB",
+     "ALO",
+     "TSU",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Bahrain Grand Prix",
+   "Round": 16,
+   "RaceStartUtc": "2026-10-04T07:00:00Z",
+   "QualifyingStartUtc": "2026-10-03T08:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-10-03T08:00:00Z",
+   "drivers": [
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 55, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 96.477, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 3, "Position": 2, "Status": "Finished", "Laps": 55, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 4, "Q1Seconds": 97.041, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 2},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 2, "Position": 3, "Status": "Finished", "Laps": 55, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 2, "Q1Seconds": 96.595, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 3},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 4, "Position": 4, "Status": "Finished", "Laps": 55, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 5, "Q1Seconds": 96.72999999999999, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 4},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 8, "Position": 5, "Status": "Finished", "Laps": 55, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 3, "Q1Seconds": 96.898, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 6, "Position": 6, "Status": "Finished", "Laps": 55, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 7, "Q1Seconds": 96.852, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 5},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 11, "Position": 7, "Status": "Finished", "Laps": 55, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 11, "Q1Seconds": 97.332, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 8},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 12, "Position": 8, "Status": "Finished", "Laps": 55, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 12, "Q1Seconds": 97.721, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 5, "Position": 9, "Status": "Finished", "Laps": 55, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 6, "Q1Seconds": 97.092, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 7},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 22, "Position": 10, "Status": "Finished", "Laps": 55, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 12, "QualiPosition": 16, "Q1Seconds": 97.88300000000001, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 9},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 15, "Position": 11, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 17, "Q1Seconds": 97.97, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 16},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 14, "Position": 12, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 14, "Q1Seconds": 97.729, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 14},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 21, "Position": 13, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 8, "QualiPosition": 15, "Q1Seconds": 97.179, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 13},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 16, "Position": 14, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 18, "Q1Seconds": 97.97999999999999, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 11},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 17, "Position": 15, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 19, "Q1Seconds": 98.233, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 19},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 9, "Position": 16, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -7, "QualiPosition": 9, "Q1Seconds": 97.174, "Lap1Overtakes": 5, "Lap1Gain": -4, "FastestLapRank": 17},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 13, "Position": 17, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 13, "Q1Seconds": 97.65100000000001, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 18},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 10, "Position": 18, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -8, "QualiPosition": 10, "Q1Seconds": 97.106, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 15},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 20, "Position": 19, "Status": "Finished", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 22, "Q1Seconds": 98.93299999999999, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 21},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 7, "Position": 20, "Status": "Retired", "Laps": 49, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -13, "QualiPosition": 8, "Q1Seconds": 97.26400000000001, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 12},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 18, "Position": 21, "Status": "Retired", "Laps": 41, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 20, "Q1Seconds": 98.6, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 20},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 19, "Position": 22, "Status": "Retired", "Laps": 7, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 21, "Q1Seconds": 98.61099999999999, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 22}
+   ],
+   "outcomes": {
+    "top5": [
+     "VER",
+     "ANT",
+     "HAM",
+     "LEC",
+     "HAD"
+    ],
+    "pole": "VER",
+    "fastest_lap": "VER",
+    "biggest_gainer": [
+     "LIN"
+    ],
+    "biggest_loser": [
+     "RUS"
+    ],
+    "biggest_gainer_classified": [
+     "LIN"
+    ],
+    "biggest_loser_classified": [
+     "RUS"
+    ],
+    "lap1_shaker": [
+     "GAS"
+    ],
+    "q1_basement": "PER",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Red Bull Racing", "Points": 35.0},
+     {"Team": "Ferrari", "Points": 27.0},
+     {"Team": "Mercedes", "Points": 18.0},
+     {"Team": "McLaren", "Points": 10.0},
+     {"Team": "Racing Bulls", "Points": 7.0},
+     {"Team": "Aston Martin", "Points": 4.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Alpine", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Red Bull Racing"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Red Bull Racing": 4,
+      "Mercedes": 20,
+      "Ferrari": 1,
+      "McLaren": 3,
+      "Racing Bulls": 3,
+      "Aston Martin": 4,
+      "Audi": 7,
+      "Alpine": 3,
+      "Haas F1 Team": 1,
+      "Williams": 20,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Ferrari",
+      "Haas F1 Team"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "BOR",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "BOT"
+     ],
+     "teams": [
+      "Cadillac"
+     ],
+     "lap": 8,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "LEC",
+     "NOR",
+     "VER",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "HUL",
+     "OCO",
+     "ALO",
+     "SAI",
+     "ALB",
+     "TSU",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Singapore Grand Prix",
+   "Round": 17,
+   "RaceStartUtc": "2026-10-11T12:00:00Z",
+   "QualifyingStartUtc": "2026-10-10T13:00:00Z",
+   "SprintQualifyingStartUtc": "2026-10-09T12:30:00Z",
+   "LockUtc": "2026-10-09T12:30:00Z",
+   "drivers": [
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 62, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 93.241, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 5},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 2, "Position": 2, "Status": "Finished", "Laps": 62, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 2, "Q1Seconds": 92.774, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 1},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 4, "Position": 3, "Status": "Finished", "Laps": 62, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 4, "Q1Seconds": 93.601, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 2},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 5, "Position": 4, "Status": "Finished", "Laps": 62, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 5, "Q1Seconds": 92.775, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 6},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 6, "Position": 5, "Status": "Finished", "Laps": 62, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 7, "Q1Seconds": 93.076, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 3},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 3, "Position": 6, "Status": "Finished", "Laps": 62, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 3, "Q1Seconds": 92.429, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 8},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 8, "Position": 7, "Status": "Finished", "Laps": 62, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 9, "Q1Seconds": 92.88499999999999, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 10, "Position": 8, "Status": "Finished", "Laps": 62, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 11, "Q1Seconds": 93.14699999999999, "Lap1Overtakes": 4, "Lap1Gain": 2, "FastestLapRank": 9},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 19, "Position": 9, "Status": "Finished", "Laps": 62, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 10, "QualiPosition": 6, "Q1Seconds": 93.61699999999999, "Lap1Overtakes": 6, "Lap1Gain": 2, "FastestLapRank": 7},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 22, "Position": 10, "Status": "Finished", "Laps": 62, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 12, "QualiPosition": 22, "Q1Seconds": null, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 4},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 7, "Position": 11, "Status": "Lapped", "Laps": 61, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 8, "Q1Seconds": 93.182, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 11},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 11, "Position": 12, "Status": "Lapped", "Laps": 61, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 12, "Q1Seconds": 93.356, "Lap1Overtakes": 4, "Lap1Gain": -1, "FastestLapRank": 13},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 12, "Position": 13, "Status": "Lapped", "Laps": 61, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 13, "Q1Seconds": 93.803, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 15},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 13, "Position": 14, "Status": "Lapped", "Laps": 61, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 14, "Q1Seconds": 93.774, "Lap1Overtakes": 6, "Lap1Gain": 3, "FastestLapRank": 17},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 9, "Position": 15, "Status": "Lapped", "Laps": 61, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -6, "QualiPosition": 10, "Q1Seconds": 93.288, "Lap1Overtakes": 1, "Lap1Gain": -4, "FastestLapRank": 16},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 20, "Position": 16, "Status": "Lapped", "Laps": 61, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 17, "Q1Seconds": 94.223, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 14},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 17, "Position": 17, "Status": "Lapped", "Laps": 60, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 20, "Q1Seconds": 95.12299999999999, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 18},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 16, "Position": 18, "Status": "Retired", "Laps": 59, "Points": 0.0, "Classified": true, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 18, "Q1Seconds": 94.289, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 12},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 18, "Position": 19, "Status": "Lapped", "Laps": 59, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 21, "Q1Seconds": 95.98400000000001, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 21},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 21, "Position": 20, "Status": "Retired", "Laps": 36, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 19, "Q1Seconds": 94.946, "Lap1Overtakes": 0, "Lap1Gain": -1, "FastestLapRank": 19},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 15, "Position": 21, "Status": "Retired", "Laps": 29, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -6, "QualiPosition": 16, "Q1Seconds": 93.261, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 20},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 14, "Position": 22, "Status": "Retired", "Laps": 7, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -8, "QualiPosition": 15, "Q1Seconds": 94.169, "Lap1Overtakes": 2, "Lap1Gain": -2, "FastestLapRank": 22}
+   ],
+   "outcomes": {
+    "top5": [
+     "VER",
+     "LEC",
+     "ANT",
+     "NOR",
+     "PIA"
+    ],
+    "pole": "VER",
+    "fastest_lap": "LEC",
+    "biggest_gainer": [
+     "HAD"
+    ],
+    "biggest_loser": [
+     "BOR"
+    ],
+    "biggest_gainer_classified": [
+     "HAD"
+    ],
+    "biggest_loser_classified": [
+     "LIN"
+    ],
+    "lap1_shaker": [
+     "RUS",
+     "SAI"
+    ],
+    "q1_basement": "BOT",
+    "q1_no_time": [
+     "HAD"
+    ],
+    "constructors": [
+     {"Team": "Red Bull Racing", "Points": 26.0},
+     {"Team": "Ferrari", "Points": 26.0},
+     {"Team": "McLaren", "Points": 22.0},
+     {"Team": "Mercedes", "Points": 17.0},
+     {"Team": "Racing Bulls", "Points": 6.0},
+     {"Team": "Audi", "Points": 4.0},
+     {"Team": "Alpine", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Red Bull Racing"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Red Bull Racing": 9,
+      "Ferrari": 4,
+      "Mercedes": 6,
+      "McLaren": 1,
+      "Racing Bulls": 8,
+      "Audi": 20,
+      "Alpine": 20,
+      "Haas F1 Team": 1,
+      "Williams": 20,
+      "Aston Martin": 20,
+      "Cadillac": 2
+     },
+     "teams": [
+      "McLaren",
+      "Haas F1 Team"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "PER",
+     "BOT",
+     "BOR"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "BOR"
+     ],
+     "teams": [
+      "Audi"
+     ],
+     "lap": 8,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "VER",
+     "LEC",
+     "NOR",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "HUL",
+     "BOR",
+     "OCO",
+     "ALO",
+     "SAI",
+     "ALB",
+     "TSU",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "McLaren",
+     "Red Bull Racing",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": [
+    "no Q1 time: HAD"
+   ]
+  },
+  {
+   "EventName": "United States Grand Prix",
+   "Round": 18,
+   "RaceStartUtc": "2026-10-25T20:00:00Z",
+   "QualifyingStartUtc": "2026-10-24T21:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-10-24T21:00:00Z",
+   "drivers": [
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 56, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 95.39, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 4},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 4, "Position": 2, "Status": "Finished", "Laps": 56, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 4, "Q1Seconds": 95.2, "Lap1Overtakes": 2, "Lap1Gain": 1, "FastestLapRank": 1},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 2, "Position": 3, "Status": "Finished", "Laps": 56, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 2, "Q1Seconds": 95.215, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 5},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 5, "Position": 4, "Status": "Finished", "Laps": 56, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 5, "Q1Seconds": 95.35499999999999, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 3},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 8, "Position": 5, "Status": "Finished", "Laps": 56, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 8, "Q1Seconds": 95.029, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 9},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 3, "Position": 6, "Status": "Finished", "Laps": 56, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 3, "Q1Seconds": 95.286, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 6},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 7, "Position": 7, "Status": "Finished", "Laps": 56, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 7, "Q1Seconds": 95.842, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 15},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 6, "Position": 8, "Status": "Finished", "Laps": 56, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 6, "Q1Seconds": 95.72999999999999, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 11},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 9, "Position": 9, "Status": "Finished", "Laps": 56, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 10, "Q1Seconds": 95.662, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 8},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 10, "Position": 10, "Status": "Finished", "Laps": 56, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 11, "Q1Seconds": 95.969, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 13},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 11, "Position": 11, "Status": "Finished", "Laps": 56, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 12, "Q1Seconds": 95.70400000000001, "Lap1Overtakes": 2, "Lap1Gain": -5, "FastestLapRank": 14},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 14, "Position": 12, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 9, "Q1Seconds": 95.755, "Lap1Overtakes": 4, "Lap1Gain": 1, "FastestLapRank": 7},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 21, "Position": 13, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 8, "QualiPosition": 13, "Q1Seconds": 95.632, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "OCO", "DriverNumber": "31", "Team": "Haas F1 Team", "Grid": 15, "Position": 14, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 17, "Q1Seconds": 96.531, "Lap1Overtakes": 6, "Lap1Gain": 3, "FastestLapRank": 19},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 22, "Position": 15, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 18, "Q1Seconds": 96.67699999999999, "Lap1Overtakes": 0, "Lap1Gain": 0, "FastestLapRank": 12},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 12, "Position": 16, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 15, "Q1Seconds": 96.24000000000001, "Lap1Overtakes": 1, "Lap1Gain": -5, "FastestLapRank": 10},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 17, "Position": 17, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 20, "Q1Seconds": 96.967, "Lap1Overtakes": 5, "Lap1Gain": 3, "FastestLapRank": 18},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 16, "Position": 18, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 19, "Q1Seconds": 96.77000000000001, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 16},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 18, "Position": 19, "Status": "Lapped", "Laps": 55, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 21, "Q1Seconds": 97.43299999999999, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 20},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 19, "Position": 20, "Status": "Retired", "Laps": 48, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 22, "Q1Seconds": 97.523, "Lap1Overtakes": 1, "Lap1Gain": -2, "FastestLapRank": 21},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 20, "Position": 21, "Status": "Retired", "Laps": 35, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 14, "Q1Seconds": 95.898, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 17},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 13, "Position": 22, "Status": "Retired", "Laps": 24, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -9, "QualiPosition": 16, "Q1Seconds": 96.175, "Lap1Overtakes": 5, "Lap1Gain": 2, "FastestLapRank": 22}
+   ],
+   "outcomes": {
+    "top5": [
+     "ANT",
+     "LEC",
+     "VER",
+     "HAM",
+     "NOR"
+    ],
+    "pole": "ANT",
+    "fastest_lap": "LEC",
+    "biggest_gainer": [
+     "BOR"
+    ],
+    "biggest_loser": [
+     "BEA"
+    ],
+    "biggest_gainer_classified": [
+     "BOR"
+    ],
+    "biggest_loser_classified": [
+     "ALO"
+    ],
+    "lap1_shaker": [
+     "OCO"
+    ],
+    "q1_basement": "BOT",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "Ferrari", "Points": 30.0},
+     {"Team": "Mercedes", "Points": 29.0},
+     {"Team": "Red Bull Racing", "Points": 23.0},
+     {"Team": "McLaren", "Points": 16.0},
+     {"Team": "Racing Bulls", "Points": 2.0},
+     {"Team": "Alpine", "Points": 1.0},
+     {"Team": "Audi", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "McLaren"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Mercedes": 7,
+      "Ferrari": 2,
+      "Red Bull Racing": 3,
+      "McLaren": 2,
+      "Racing Bulls": 3,
+      "Alpine": 20,
+      "Audi": 2,
+      "Haas F1 Team": 20,
+      "Aston Martin": 1,
+      "Williams": 1,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Aston Martin",
+      "Williams"
+     ]
+    },
+    "caddy_vs_audi": [
+     "HUL",
+     "BOR",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "BEA"
+     ],
+     "teams": [
+      "Haas F1 Team"
+     ],
+     "lap": 25,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "RUS",
+     "HAM",
+     "VER",
+     "LEC",
+     "NOR",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "HUL",
+     "BOR",
+     "OCO",
+     "ALO",
+     "SAI",
+     "ALB",
+     "TSU",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "Red Bull Racing",
+     "McLaren",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "EventName": "Mexico City Grand Prix",
+   "Round": 19,
+   "RaceStartUtc": "2026-11-01T20:00:00Z",
+   "QualifyingStartUtc": "2026-10-31T21:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-10-31T21:00:00Z",
+   "drivers": [
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 5, "Position": 1, "Status": "Finished", "Laps": 71, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 4, "Q1Seconds": 77.94200000000001, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 2},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 1, "Position": 2, "Status": "Finished", "Laps": 71, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 1, "Q1Seconds": 77.34100000000001, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 1},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 4, "Position": 3, "Status": "Finished", "Laps": 71, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 5, "Q1Seconds": 77.918, "Lap1Overtakes": 1, "Lap1Gain": 0, "FastestLapRank": 3},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 3, "Position": 4, "Status": "Finished", "Laps": 71, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 3, "Q1Seconds": 77.506, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 5},
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 6, "Position": 5, "Status": "Finished", "Laps": 71, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 6, "Q1Seconds": 77.733, "Lap1Overtakes": 1, "Lap1Gain": -2, "FastestLapRank": 4},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 2, "Position": 6, "Status": "Finished", "Laps": 71, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 2, "Q1Seconds": 77.65899999999999, "Lap1Overtakes": 1, "Lap1Gain": -3, "FastestLapRank": 6},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 22, "Position": 7, "Status": "Finished", "Laps": 71, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 15, "QualiPosition": 22, "Q1Seconds": null, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 10},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 13, "Position": 8, "Status": "Finished", "Laps": 71, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 13, "Q1Seconds": 77.727, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 14},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 7, "Position": 9, "Status": "Finished", "Laps": 71, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 7, "Q1Seconds": 77.385, "Lap1Overtakes": 2, "Lap1Gain": -15, "FastestLapRank": 7},
+    {"Driver": "HIR", "DriverNumber": "50", "Team": "Haas F1 Team", "Grid": 18, "Position": 10, "Status": "Finished", "Laps": 71, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 8, "QualiPosition": 18, "Q1Seconds": 78.958, "Lap1Overtakes": 3, "Lap1Gain": 0, "FastestLapRank": 15},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 16, "Position": 11, "Status": "Finished", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 5, "QualiPosition": 16, "Q1Seconds": 78.63, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 17},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 15, "Position": 12, "Status": "Finished", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 15, "Q1Seconds": 78.521, "Lap1Overtakes": 5, "Lap1Gain": -1, "FastestLapRank": 19},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 12, "Position": 13, "Status": "Finished", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -1, "QualiPosition": 12, "Q1Seconds": 77.65899999999999, "Lap1Overtakes": 3, "Lap1Gain": 3, "FastestLapRank": 9},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 10, "Position": 14, "Status": "Finished", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 10, "Q1Seconds": 77.868, "Lap1Overtakes": 2, "Lap1Gain": 0, "FastestLapRank": 11},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 11, "Position": 15, "Status": "Finished", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 11, "Q1Seconds": 78.517, "Lap1Overtakes": 3, "Lap1Gain": 4, "FastestLapRank": 12},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 20, "Position": 16, "Status": "Finished", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 20, "Q1Seconds": 79.105, "Lap1Overtakes": 4, "Lap1Gain": 6, "FastestLapRank": 18},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 9, "Position": 17, "Status": "Finished", "Laps": 71, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -8, "QualiPosition": 9, "Q1Seconds": 78.194, "Lap1Overtakes": 1, "Lap1Gain": -4, "FastestLapRank": 13},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 8, "Position": 18, "Status": "Retired", "Laps": 58, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -10, "QualiPosition": 8, "Q1Seconds": 78.21000000000001, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 8},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 14, "Position": 19, "Status": "Retired", "Laps": 47, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -5, "QualiPosition": 14, "Q1Seconds": 78.083, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 16},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 21, "Position": 20, "Status": "Retired", "Laps": 42, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 21, "Q1Seconds": 79.852, "Lap1Overtakes": 5, "Lap1Gain": 4, "FastestLapRank": 20},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 19, "Position": 21, "Status": "Retired", "Laps": 5, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -2, "QualiPosition": 19, "Q1Seconds": 79.072, "Lap1Overtakes": 1, "Lap1Gain": -1, "FastestLapRank": 22},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 17, "Position": 22, "Status": "Retired", "Laps": 5, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -5, "QualiPosition": 17, "Q1Seconds": 78.908, "Lap1Overtakes": 2, "Lap1Gain": -2, "FastestLapRank": 21}
+   ],
+   "outcomes": {
+    "top5": [
+     "VER",
+     "HAM",
+     "ANT",
+     "LEC",
+     "NOR"
+    ],
+    "pole": "HAM",
+    "fastest_lap": "HAM",
+    "biggest_gainer": [
+     "LAW"
+    ],
+    "biggest_loser": [
+     "LIN"
+    ],
+    "biggest_gainer_classified": [
+     "LAW"
+    ],
+    "biggest_loser_classified": [
+     "GAS"
+    ],
+    "lap1_shaker": [
+     "SAI",
+     "BOT"
+    ],
+    "q1_basement": "BOT",
+    "q1_no_time": [
+     "LAW"
+    ],
+    "constructors": [
+     {"Team": "Ferrari", "Points": 30.0},
+     {"Team": "Red Bull Racing", "Points": 27.0},
+     {"Team": "Mercedes", "Points": 23.0},
+     {"Team": "McLaren", "Points": 10.0},
+     {"Team": "Racing Bulls", "Points": 6.0},
+     {"Team": "Audi", "Points": 4.0},
+     {"Team": "Haas F1 Team", "Points": 1.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Alpine", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0},
+     {"Team": "Aston Martin", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Williams"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "Red Bull Racing": 8,
+      "Ferrari": 2,
+      "Mercedes": 3,
+      "McLaren": 8,
+      "Racing Bulls": 20,
+      "Audi": 6,
+      "Haas F1 Team": 20,
+      "Williams": 1,
+      "Alpine": 2,
+      "Cadillac": 20,
+      "Aston Martin": 20
+     },
+     "teams": [
+      "Williams"
+     ]
+    },
+    "caddy_vs_audi": [
+     "BOR",
+     "HUL",
+     "PER",
+     "BOT"
+    ],
+    "first_dnf": {
+     "drivers": [
+      "ALO"
+     ],
+     "teams": [
+      "Aston Martin"
+     ],
+     "lap": 6,
+     "void": false,
+     "none": false,
+     "stop_times": {
+      "STR": "2026-11-01T20:11:46Z",
+      "ALO": "2026-11-01T20:11:18Z"
+     },
+     "gap_seconds": 28.6,
+     "same_incident": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "VER",
+     "HAM",
+     "RUS",
+     "LEC",
+     "NOR",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "HUL",
+     "OCO",
+     "ALO",
+     "SAI",
+     "ALB",
+     "TSU",
+     "HIR",
+     "STR",
+     "BOT",
+     "PER"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "Red Bull Racing",
+     "McLaren",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": [
+    "no Q1 time: LAW"
+   ]
+  },
+  {
+   "EventName": "São Paulo Grand Prix",
+   "Round": 20,
+   "RaceStartUtc": "2026-11-08T17:00:00Z",
+   "QualifyingStartUtc": "2026-11-07T18:00:00Z",
+   "SprintQualifyingStartUtc": null,
+   "LockUtc": "2026-11-07T18:00:00Z",
+   "drivers": [
+    {"Driver": "NOR", "DriverNumber": "1", "Team": "McLaren", "Grid": 1, "Position": 1, "Status": "Finished", "Laps": 71, "Points": 25.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 1, "Q1Seconds": 90.939, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 3},
+    {"Driver": "VER", "DriverNumber": "3", "Team": "Red Bull Racing", "Grid": 21, "Position": 2, "Status": "Finished", "Laps": 71, "Points": 18.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 19, "QualiPosition": 16, "Q1Seconds": 91.238, "Lap1Overtakes": 8, "Lap1Gain": 8, "FastestLapRank": 5},
+    {"Driver": "HAD", "DriverNumber": "6", "Team": "Red Bull Racing", "Grid": 5, "Position": 3, "Status": "Finished", "Laps": 71, "Points": 15.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 2, "QualiPosition": 7, "Q1Seconds": 92.059, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 2},
+    {"Driver": "RUS", "DriverNumber": "63", "Team": "Mercedes", "Grid": 7, "Position": 4, "Status": "Finished", "Laps": 71, "Points": 12.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 2, "Q1Seconds": 91.206, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 12},
+    {"Driver": "ANT", "DriverNumber": "12", "Team": "Mercedes", "Grid": 2, "Position": 5, "Status": "Finished", "Laps": 71, "Points": 10.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -3, "QualiPosition": 3, "Q1Seconds": 92.229, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 1},
+    {"Driver": "PIA", "DriverNumber": "81", "Team": "McLaren", "Grid": 10, "Position": 6, "Status": "Finished", "Laps": 71, "Points": 8.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 12, "Q1Seconds": 92.251, "Lap1Overtakes": 3, "Lap1Gain": 2, "FastestLapRank": 4},
+    {"Driver": "LAW", "DriverNumber": "30", "Team": "Racing Bulls", "Grid": 3, "Position": 7, "Status": "Finished", "Laps": 71, "Points": 6.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 5, "Q1Seconds": 92.08500000000001, "Lap1Overtakes": 1, "Lap1Gain": 1, "FastestLapRank": 6},
+    {"Driver": "LEC", "DriverNumber": "16", "Team": "Ferrari", "Grid": 14, "Position": 8, "Status": "Finished", "Laps": 71, "Points": 4.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 6, "QualiPosition": 4, "Q1Seconds": 92.12100000000001, "Lap1Overtakes": 2, "Lap1Gain": -1, "FastestLapRank": 13},
+    {"Driver": "HAM", "DriverNumber": "44", "Team": "Ferrari", "Grid": 20, "Position": 9, "Status": "Lapped", "Laps": 70, "Points": 2.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 11, "QualiPosition": 11, "Q1Seconds": 91.666, "Lap1Overtakes": 8, "Lap1Gain": 11, "FastestLapRank": 8},
+    {"Driver": "HUL", "DriverNumber": "27", "Team": "Audi", "Grid": 4, "Position": 10, "Status": "Lapped", "Laps": 70, "Points": 1.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -6, "QualiPosition": 6, "Q1Seconds": 91.693, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 9},
+    {"Driver": "LIN", "DriverNumber": "41", "Team": "Racing Bulls", "Grid": 18, "Position": 11, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 7, "QualiPosition": 14, "Q1Seconds": 92.306, "Lap1Overtakes": 5, "Lap1Gain": 4, "FastestLapRank": 10},
+    {"Driver": "ALO", "DriverNumber": "14", "Team": "Aston Martin", "Grid": 8, "Position": 12, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -4, "QualiPosition": 9, "Q1Seconds": 92.092, "Lap1Overtakes": 2, "Lap1Gain": -4, "FastestLapRank": 18},
+    {"Driver": "COL", "DriverNumber": "43", "Team": "Alpine", "Grid": 13, "Position": 13, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 0, "QualiPosition": 17, "Q1Seconds": 93.327, "Lap1Overtakes": 0, "Lap1Gain": -5, "FastestLapRank": 7},
+    {"Driver": "GAS", "DriverNumber": "10", "Team": "Alpine", "Grid": 15, "Position": 14, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 1, "QualiPosition": 18, "Q1Seconds": 93.449, "Lap1Overtakes": 2, "Lap1Gain": -2, "FastestLapRank": 15},
+    {"Driver": "ALB", "DriverNumber": "23", "Team": "Williams", "Grid": 9, "Position": 15, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -6, "QualiPosition": 10, "Q1Seconds": 93.15, "Lap1Overtakes": 2, "Lap1Gain": 2, "FastestLapRank": 16},
+    {"Driver": "BOR", "DriverNumber": "5", "Team": "Audi", "Grid": 19, "Position": 16, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 3, "QualiPosition": 22, "Q1Seconds": 101.564, "Lap1Overtakes": 0, "Lap1Gain": -2, "FastestLapRank": 19},
+    {"Driver": "BEA", "DriverNumber": "87", "Team": "Haas F1 Team", "Grid": 6, "Position": 17, "Status": "Lapped", "Laps": 70, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -11, "QualiPosition": 8, "Q1Seconds": 93.03, "Lap1Overtakes": 2, "Lap1Gain": -4, "FastestLapRank": 11},
+    {"Driver": "PER", "DriverNumber": "11", "Team": "Cadillac", "Grid": 22, "Position": 18, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": 4, "QualiPosition": 21, "Q1Seconds": 94.509, "Lap1Overtakes": 1, "Lap1Gain": 2, "FastestLapRank": 20},
+    {"Driver": "SAI", "DriverNumber": "55", "Team": "Williams", "Grid": 12, "Position": 19, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -7, "QualiPosition": 15, "Q1Seconds": 92.959, "Lap1Overtakes": 3, "Lap1Gain": 1, "FastestLapRank": 17},
+    {"Driver": "CAM", "DriverNumber": "51", "Team": "Haas F1 Team", "Grid": 11, "Position": 20, "Status": "Lapped", "Laps": 69, "Points": 0.0, "Classified": true, "Dnf": false, "Dns": false, "Dsq": false, "Gain": -9, "QualiPosition": 13, "Q1Seconds": 92.809, "Lap1Overtakes": 0, "Lap1Gain": -5, "FastestLapRank": 14},
+    {"Driver": "STR", "DriverNumber": "18", "Team": "Aston Martin", "Grid": 16, "Position": 21, "Status": "Retired", "Laps": 30, "Points": 0.0, "Classified": false, "Dnf": true, "Dns": false, "Dsq": false, "Gain": -5, "QualiPosition": 19, "Q1Seconds": 93.65299999999999, "Lap1Overtakes": 2, "Lap1Gain": -3, "FastestLapRank": 21},
+    {"Driver": "BOT", "DriverNumber": "77", "Team": "Cadillac", "Grid": 17, "Position": 22, "Status": "Did not start", "Laps": 0, "Points": 0.0, "Classified": false, "Dnf": false, "Dns": true, "Dsq": false, "Gain": null, "QualiPosition": 20, "Q1Seconds": 93.774, "Lap1Overtakes": null, "Lap1Gain": null, "FastestLapRank": null}
+   ],
+   "outcomes": {
+    "top5": [
+     "NOR",
+     "VER",
+     "HAD",
+     "RUS",
+     "ANT"
+    ],
+    "pole": "NOR",
+    "fastest_lap": "ANT",
+    "biggest_gainer": [
+     "VER"
+    ],
+    "biggest_loser": [
+     "BEA"
+    ],
+    "biggest_gainer_classified": [
+     "VER"
+    ],
+    "biggest_loser_classified": [
+     "BEA"
+    ],
+    "lap1_shaker": [
+     "VER",
+     "HAM"
+    ],
+    "q1_basement": "BOR",
+    "q1_no_time": [],
+    "constructors": [
+     {"Team": "McLaren", "Points": 33.0},
+     {"Team": "Red Bull Racing", "Points": 33.0},
+     {"Team": "Mercedes", "Points": 22.0},
+     {"Team": "Racing Bulls", "Points": 6.0},
+     {"Team": "Ferrari", "Points": 6.0},
+     {"Team": "Audi", "Points": 1.0},
+     {"Team": "Aston Martin", "Points": 0.0},
+     {"Team": "Alpine", "Points": 0.0},
+     {"Team": "Williams", "Points": 0.0},
+     {"Team": "Haas F1 Team", "Points": 0.0},
+     {"Team": "Cadillac", "Points": 0.0}
+    ],
+    "fastest_pit_stop": [
+     "Audi"
+    ],
+    "efficient_duo": {
+     "gaps": {
+      "McLaren": 5,
+      "Red Bull Racing": 1,
+      "Mercedes": 1,
+      "Racing Bulls": 4,
+      "Ferrari": 1,
+      "Audi": 6,
+      "Aston Martin": 20,
+      "Alpine": 1,
+      "Williams": 4,
+      "Haas F1 Team": 3,
+      "Cadillac": 20
+     },
+     "teams": [
+      "Red Bull Racing",
+      "Mercedes",
+      "Ferrari",
+      "Alpine"
+     ]
+    },
+    "caddy_vs_audi": null,
+    "first_dnf": {
+     "drivers": [
+      "STR"
+     ],
+     "teams": [
+      "Aston Martin"
+     ],
+     "lap": 31,
+     "void": false,
+     "none": false
+    }
+   },
+   "standings_after": {
+    "drivers": [
+     "ANT",
+     "VER",
+     "RUS",
+     "HAM",
+     "LEC",
+     "NOR",
+     "PIA",
+     "HAD",
+     "LAW",
+     "GAS",
+     "LIN",
+     "COL",
+     "BEA",
+     "BOR",
+     "HUL",
+     "OCO",
+     "ALO",
+     "SAI",
+     "ALB",
+     "TSU",
+     "HIR",
+     "STR",
+     "BOT",
+     "PER",
+     "CAM"
+    ],
+    "constructors": [
+     "Mercedes",
+     "Ferrari",
+     "Red Bull Racing",
+     "McLaren",
+     "Racing Bulls",
+     "Alpine",
+     "Haas F1 Team",
+     "Audi",
+     "Williams",
+     "Aston Martin",
+     "Cadillac"
+    ]
+   },
+   "notes": [
+    "Caddy vs Audi: only HUL, BOR, PER of HUL, BOR, PER, BOT started"
+   ]
+  }
+ ]
+}

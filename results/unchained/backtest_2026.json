@@ -1,0 +1,1786 @@
+{
+ "summary": {
+  "folds": 16,
+  "model_total": 639.0,
+  "baseline_total": 506.0,
+  "model_mean": 39.9375,
+  "baseline_mean": 31.625,
+  "mean_difference": 8.3125,
+  "ci95": [
+   2.5609375,
+   14.564062499999991
+  ],
+  "races_won": 12,
+  "races_lost": 3,
+  "expected_mean": 40.3057375,
+  "by_category": {
+   "top5": {
+    "model": 265,
+    "baseline": 210
+   },
+   "pole": {
+    "model": 30,
+    "baseline": 24
+   },
+   "fastest_lap": {
+    "model": 30,
+    "baseline": 30
+   },
+   "gainer": {
+    "model": 0,
+    "baseline": 20
+   },
+   "loser": {
+    "model": 0,
+    "baseline": 10
+   },
+   "shaker": {
+    "model": 21,
+    "baseline": 7
+   },
+   "basement": {
+    "model": 63,
+    "baseline": 28
+   },
+   "constructors": {
+    "model": 68,
+    "baseline": 62
+   },
+   "pit_stop": {
+    "model": 16,
+    "baseline": 16
+   },
+   "duo": {
+    "model": 60,
+    "baseline": 45
+   },
+   "cva": {
+    "model": 62,
+    "baseline": 45
+   },
+   "first_dnf": {
+    "model": 8,
+    "baseline": -2
+   },
+   "clean_sweep": {
+    "model": 10,
+    "baseline": 5
+   },
+   "grid_oracle": {
+    "model": 6,
+    "baseline": 6
+   },
+   "pit_wall": {
+    "model": 0,
+    "baseline": 0
+   }
+  }
+ },
+ "folds": [
+  {
+   "EventName": "Canadian Grand Prix",
+   "RaceStartUtc": "2026-05-24T20:00:00+00:00",
+   "train_races": 4,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "LEC",
+      "HAM",
+      "PIA"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "BEA",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "HUL",
+      "BOR",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "LEC",
+      "NOR",
+      "HAM"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "STR",
+     "loser": "ANT",
+     "shaker": "STR",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Aston Martin"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 10,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 10,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 5,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 17,
+    "baseline": 22
+   },
+   "expected": 47.51105
+  },
+  {
+   "EventName": "Monaco Grand Prix",
+   "RaceStartUtc": "2026-06-07T13:00:00+00:00",
+   "train_races": 5,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "LEC",
+      "HAM",
+      "PIA"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "COL",
+     "loser": "RUS",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Racing Bulls",
+     "duo": "Mercedes",
+     "cva": [
+      "HUL",
+      "BOR",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "LEC",
+      "HAM",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "ALO",
+     "loser": "ANT",
+     "shaker": "ALO",
+     "basement": "ALO",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Aston Martin"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 10,
+     "pole": 6,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 10,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 5,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 7,
+     "pole": 6,
+     "fastest_lap": 5,
+     "gainer": 5,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 10,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 5,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 45,
+    "baseline": 44
+   },
+   "expected": 42.6803
+  },
+  {
+   "EventName": "Barcelona Grand Prix",
+   "RaceStartUtc": "2026-06-14T13:00:00+00:00",
+   "train_races": 6,
+   "picks": {
+    "model": {
+     "top5": [
+      "RUS",
+      "ANT",
+      "PIA",
+      "LEC",
+      "HAM"
+     ],
+     "pole": "RUS",
+     "fastest_lap": "ANT",
+     "gainer": "ALB",
+     "loser": "NOR",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "McLaren",
+      "Ferrari"
+     ],
+     "pit_stop": "McLaren",
+     "duo": "Mercedes",
+     "cva": [
+      "HUL",
+      "BOR",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "HAM",
+      "RUS",
+      "LEC",
+      "PIA"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "STR",
+     "loser": "ANT",
+     "shaker": "STR",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 9,
+     "pole": 6,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 6,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 2,
+     "first_dnf": 8,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 18,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 5,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 2,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 35,
+    "baseline": 23
+   },
+   "expected": 39.9294
+  },
+  {
+   "EventName": "Austrian Grand Prix",
+   "RaceStartUtc": "2026-06-28T13:00:00+00:00",
+   "train_races": 7,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "NOR",
+      "PIA"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "SAI",
+     "loser": "NOR",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "McLaren",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "HAM",
+      "RUS",
+      "LEC",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "STR",
+     "loser": "ANT",
+     "shaker": "STR",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 12,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 12,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 13,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 9,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 5,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 12,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": 8,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 47,
+    "baseline": 50
+   },
+   "expected": 41.01165
+  },
+  {
+   "EventName": "British Grand Prix",
+   "RaceStartUtc": "2026-07-05T14:00:00+00:00",
+   "train_races": 8,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "HAM",
+      "RUS",
+      "LEC",
+      "PIA"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "GAS",
+     "loser": "LEC",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "HUL",
+      "BOR",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "PIA",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "STR",
+     "loser": "ANT",
+     "shaker": "STR",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 9,
+     "pole": 6,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 0,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 15,
+     "pole": 6,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 5,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 22,
+    "baseline": 37
+   },
+   "expected": 41.57075
+  },
+  {
+   "EventName": "Belgian Grand Prix",
+   "RaceStartUtc": "2026-07-19T13:00:00+00:00",
+   "train_races": 9,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "VER",
+      "RUS",
+      "HAM",
+      "PIA"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "GAS",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "LEC",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "STR",
+     "loser": "ANT",
+     "shaker": "STR",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 28,
+     "pole": 6,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 10,
+     "pole": 6,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 13,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 43,
+    "baseline": 34
+   },
+   "expected": 39.1106
+  },
+  {
+   "EventName": "Hungarian Grand Prix",
+   "RaceStartUtc": "2026-07-26T13:00:00+00:00",
+   "train_races": 10,
+   "picks": {
+    "model": {
+     "top5": [
+      "HAM",
+      "RUS",
+      "ANT",
+      "LEC",
+      "NOR"
+     ],
+     "pole": "HAM",
+     "fastest_lap": "ANT",
+     "gainer": "COL",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Ferrari",
+      "Mercedes",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Ferrari",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "HAM",
+      "RUS",
+      "LEC",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "STR",
+     "loser": "ANT",
+     "shaker": "STR",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 22,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 15,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 18,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 5,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 0,
+     "first_dnf": 8,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 39,
+    "baseline": 31
+   },
+   "expected": 37.14235
+  },
+  {
+   "EventName": "Dutch Grand Prix",
+   "RaceStartUtc": "2026-08-23T13:00:00+00:00",
+   "train_races": 11,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "NOR",
+      "HAM",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "SAI",
+     "loser": "NOR",
+     "shaker": "SAI",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "HAM",
+      "RUS",
+      "LEC",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 30,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 15,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 6,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 19,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 15,
+     "cva": 0,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 6,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 60,
+    "baseline": 45
+   },
+   "expected": 41.14065
+  },
+  {
+   "EventName": "Italian Grand Prix",
+   "RaceStartUtc": "2026-09-06T13:00:00+00:00",
+   "train_races": 12,
+   "picks": {
+    "model": {
+     "top5": [
+      "RUS",
+      "ANT",
+      "LEC",
+      "HAM",
+      "NOR"
+     ],
+     "pole": "RUS",
+     "fastest_lap": "ANT",
+     "gainer": "OCO",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "NOR",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 9,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 4,
+     "pit_stop": 0,
+     "duo": 15,
+     "cva": 13,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 18,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 4,
+     "pit_stop": 0,
+     "duo": 15,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 51,
+    "baseline": 44
+   },
+   "expected": 39.9402
+  },
+  {
+   "EventName": "Spanish Grand Prix",
+   "RaceStartUtc": "2026-09-13T13:00:00+00:00",
+   "train_races": 13,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "LEC",
+      "HAM",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "TSU",
+     "loser": "LEC",
+     "shaker": "SAI",
+     "basement": "BOT",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "NOR",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 13,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 7,
+     "basement": 7,
+     "constructors": 12,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 0,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 13,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 7,
+     "basement": 0,
+     "constructors": 12,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 41,
+    "baseline": 38
+   },
+   "expected": 41.6486
+  },
+  {
+   "EventName": "Azerbaijan Grand Prix",
+   "RaceStartUtc": "2026-09-26T11:00:00+00:00",
+   "train_races": 14,
+   "picks": {
+    "model": {
+     "top5": [
+      "RUS",
+      "VER",
+      "ANT",
+      "LEC",
+      "HAM"
+     ],
+     "pole": "RUS",
+     "fastest_lap": "ANT",
+     "gainer": "LIN",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "STR",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "NOR",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 21,
+     "pole": 6,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 4,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 2,
+     "first_dnf": 8,
+     "clean_sweep": 5,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 9,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 4,
+     "pit_stop": 4,
+     "duo": 0,
+     "cva": 0,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 50,
+    "baseline": 15
+   },
+   "expected": 41.77915
+  },
+  {
+   "EventName": "Bahrain Grand Prix",
+   "RaceStartUtc": "2026-10-04T07:00:00+00:00",
+   "train_races": 15,
+   "picks": {
+    "model": {
+     "top5": [
+      "RUS",
+      "ANT",
+      "VER",
+      "LEC",
+      "HAM"
+     ],
+     "pole": "RUS",
+     "fastest_lap": "ANT",
+     "gainer": "COL",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "NOR",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 20,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 6,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 13,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 7,
+     "constructors": 6,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 0,
+     "first_dnf": 8,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 35,
+    "baseline": 34
+   },
+   "expected": 37.6421
+  },
+  {
+   "EventName": "Singapore Grand Prix",
+   "RaceStartUtc": "2026-10-11T12:00:00+00:00",
+   "train_races": 16,
+   "picks": {
+    "model": {
+     "top5": [
+      "RUS",
+      "LEC",
+      "ANT",
+      "NOR",
+      "HAM"
+     ],
+     "pole": "RUS",
+     "fastest_lap": "ANT",
+     "gainer": "COL",
+     "loser": "RUS",
+     "shaker": "SAI",
+     "basement": "BOT",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "LEC",
+      "NOR"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 21,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 7,
+     "basement": 7,
+     "constructors": 14,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 0,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 9,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 14,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 2,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 47,
+    "baseline": 23
+   },
+   "expected": 40.57555
+  },
+  {
+   "EventName": "United States Grand Prix",
+   "RaceStartUtc": "2026-10-25T20:00:00+00:00",
+   "train_races": 17,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "LEC",
+      "VER",
+      "RUS",
+      "HAM"
+     ],
+     "pole": "LEC",
+     "fastest_lap": "ANT",
+     "gainer": "COL",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "VER",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "HUL",
+      "BOR",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 19,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 13,
+     "pole": 6,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 21,
+    "baseline": 21
+   },
+   "expected": 37.0126
+  },
+  {
+   "EventName": "Mexico City Grand Prix",
+   "RaceStartUtc": "2026-11-01T20:00:00+00:00",
+   "train_races": 18,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "LEC",
+      "NOR",
+      "RUS",
+      "HAM"
+     ],
+     "pole": "LEC",
+     "fastest_lap": "ANT",
+     "gainer": "BOR",
+     "loser": "NOR",
+     "shaker": "SAI",
+     "basement": "BOT",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "HUL",
+      "BOR",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "RUS",
+      "HAM",
+      "VER",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "Red Bull Racing"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "HUL",
+      "BOR",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 12,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 7,
+     "basement": 7,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 4,
+     "first_dnf": 8,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 12,
+     "pole": 0,
+     "fastest_lap": 0,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 0,
+     "cva": 0,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 38,
+    "baseline": 10
+   },
+   "expected": 38.5615
+  },
+  {
+   "EventName": "São Paulo Grand Prix",
+   "RaceStartUtc": "2026-11-08T17:00:00+00:00",
+   "train_races": 19,
+   "picks": {
+    "model": {
+     "top5": [
+      "ANT",
+      "VER",
+      "NOR",
+      "RUS",
+      "HAM"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "HIR",
+     "loser": "VER",
+     "shaker": "SAI",
+     "basement": "BOT",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "McLaren"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "PER",
+      "BOT"
+     ],
+     "first_dnf": "Aston Martin"
+    },
+    "baseline": {
+     "top5": [
+      "ANT",
+      "VER",
+      "HAM",
+      "RUS",
+      "LEC"
+     ],
+     "pole": "ANT",
+     "fastest_lap": "ANT",
+     "gainer": "PER",
+     "loser": "ANT",
+     "shaker": "PER",
+     "basement": "PER",
+     "constructors": [
+      "Mercedes",
+      "Ferrari",
+      "Red Bull Racing"
+     ],
+     "pit_stop": "Mercedes",
+     "duo": "Mercedes",
+     "cva": [
+      "BOR",
+      "HUL",
+      "BOT",
+      "PER"
+     ],
+     "first_dnf": "Cadillac"
+    }
+   },
+   "points": {
+    "model": {
+     "top5": 20,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 15,
+     "cva": 0,
+     "first_dnf": 8,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    },
+    "baseline": {
+     "top5": 17,
+     "pole": 0,
+     "fastest_lap": 5,
+     "gainer": 0,
+     "loser": 0,
+     "shaker": 0,
+     "basement": 0,
+     "constructors": 0,
+     "pit_stop": 0,
+     "duo": 15,
+     "cva": 0,
+     "first_dnf": -2,
+     "clean_sweep": 0,
+     "grid_oracle": 0,
+     "pit_wall": 0
+    }
+   },
+   "totals": {
+    "model": 48,
+    "baseline": 35
+   },
+   "expected": 37.63535
+  }
+ ],
+ "assumptions": [
+  "Constructor P1-P3 are the teams ranked by points scored in that Grand Prix, ties broken by the best finishing position.",
+  "Efficient duo pays a flat 15 to the team with the smallest gap in finishing positions (the page reads \"15 — GAP\"); a team with a retired car has a gap of 20.",
+  "A first-DNF pick in a race without a retirement is a miss (-2); a voided card pays 0.",
+  "Ties (biggest gainer or loser, opening-lap overtakes, pit stop, efficient duo) pay every tied pick.",
+  "On a sprint weekend picks lock at the earlier of Sprint Qualifying and Qualifying, and the picks are for the Grand Prix.",
+  "The grid is the qualifying order: grid penalties are not modelled.",
+  "The entry list is the latest earlier race's: after a one-race stand-in, the stand-in is assumed to race again and the regular driver cannot be picked."
+ ]
+}
