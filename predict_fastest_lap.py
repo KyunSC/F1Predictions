@@ -9,6 +9,9 @@ Inputs (nothing about the target race itself is ever loaded):
 - results/awards/session_weather_<year>.json and wet_race_history.json (collect_weather.py),
   optional: without them every race is dry unless named in --wet-races, and a session counts as
   wet when at least half the drivers set their best lap on intermediate or wet tyres;
+- results/awards/lap_profiles_<year>.json (collect_lap_profiles.py), optional: time per stretch of
+  distance and full throttle per stretch for each practice session's best lap and each race's
+  fastest lap, from OpenF1 car_data;
 - a forecast JSON with `weights` {dry, drying, wet} and `fetched_at` (race_forecast.py);
 - Jolpica (the Ergast successor): qualifying order for the training races and the target, race
   results (laps, status) for the training races only, and 2023-2025 poles and fastest laps for
@@ -22,9 +25,16 @@ scaler fitted inside each fold) predicts each driver's ratio, and a Monte Carlo 
 and DNFs drawn from PriorDnfRate turns ratios into P(fastest lap). Training rows are dry 2026
 races only. Drying and wet races mix the dry probabilities with a near-uniform distribution
 (weight lambda). The time is the weekend's best dry practice lap times a ratio from earlier races.
+Speed on the straights barely changes between practice and the race; the corners are where the
+race is slower, and more in fast corners than in slow ones. With lap profiles, a further time
+model splits the reference lap into straights (where it was at full throttle), slow corners and
+fast corners (below and above SLOW_CORNER_KMH), and scales each by its own ratio from earlier
+races, so a circuit with long straights is not given the corner-heavy average ratio.
 
 Validation: walk-forward over the dry 2026 races once MIN_TRAIN_RACES earlier dry races exist,
-against pole, best-long-run and season-leader baselines, with a paired bootstrap over races.
+against pole, best-long-run and season-leader baselines, with a paired bootstrap over races. The
+time model (plain ratio, ratio with a circuit offset, or straight / corner zone ratios) is the one with
+the lowest walk-forward MAE on the folds they all scored.
 
 Run: python predict_fastest_lap.py --event "São Paulo Grand Prix" --year 2026 \
          --weights-from results/awards/forecast_sao_paulo_2026.json [--lock]
@@ -66,7 +76,7 @@ MIN_TRAIN_RACES = 4
 N_DRAWS = 20000
 SEED = 0
 RIDGE_ALPHA = 1.0                    # fixed up front, not tuned on the folds
-SIGMAS = (0.002, 0.003, 0.004, 0.006, 0.008, 0.011, 0.015, 0.02, 0.03)  # tuned on walk-forward log loss
+SIGMAS = (0.002, 0.003, 0.004, 0.006, 0.008, 0.011, 0.015, 0.02, 0.03)  # tuned on nested walk-forward log loss
 MIN_DISTANCE = 0.5                   # share of race distance a driver must complete to enter the regression
 DNF_PRIOR_RACES = 5                  # PriorDnfRate shrinks toward the field rate with this many pseudo-races
 DEFAULT_DNF = 0.1                    # field DNF rate before any race is known
@@ -87,6 +97,16 @@ FORECAST_WINDOW_SLACK = timedelta(hours=3)  # a start moved within the day still
 SAME_WEEKEND = timedelta(days=1)            # sources disagree on a race's start by hours, never by a day
 DRY_REFERENCE_SESSIONS = (*ad.PRACTICE, 'SQ', 'Q')  # as collect_weather.DRY_REFERENCE_SESSIONS
 QUANTILES = (10, 50, 90)
+PROFILE_MATCH = 0.0015                # seconds: a lap profile belongs to the best lap timed this close
+# Two good laps of one circuit have speed traces (by distance) correlated about 0.97-0.99; OpenF1's
+# telemetry for the 2026 Hungarian race's fastest lap is 0.09: such a profile is not used.
+MIN_TRACE_CORR = 0.9
+# The lap is cut into straights (full throttle on the reference lap) and corners below and above
+# this speed on the reference lap. The race loses little in slow corners (Monaco, Baku) and much in
+# fast ones (Spa, Silverstone). A conventional cut fixed up front, not tuned on the folds.
+SLOW_CORNER_KMH = 200
+ZONES = ('Straight', 'SlowCorner', 'FastCorner')
+ZONE_NAMES = dict(Straight='straights', SlowCorner='slow corners', FastCorner='fast corners')
 SCENARIOS = ('dry', 'drying', 'wet')
 SCORE_MATCH = timedelta(hours=30)     # the official fastest lap belongs to the race starting this close
 ROUND_MATCH = timedelta(days=3)       # Jolpica and OpenF1 race starts may differ by hours (Miami 2026)
@@ -196,6 +216,92 @@ def load_wet_history(path):
     frame['EventName'] = frame[columns['eventname']] if 'eventname' in columns else frame.get(columns.get('racename'))
     # A wet race without a dry reference has no Ratio; it is kept, because it is still a wet race.
     return frame[['Year', 'EventName', 'RaceStartUtc', 'Condition', 'Ratio']]
+
+
+def load_profiles(path):
+    """lap_profiles JSON (collect_lap_profiles.py) -> frame, or None when the file is missing."""
+    path = Path(path)
+    return load_rows(path) if path.exists() else None
+
+
+def filter_profiles(profiles, target, now=None):
+    """Lap profiles a prediction may use: race laps of races that start before the race cutoff (never
+    the target's) and practice laps of sessions that start before their race and the session
+    cutoff, as filter_inputs does for the lap and weekend files."""
+    if profiles is None or profiles.empty:
+        return None
+    race_cutoff, session_cutoff = replay_cutoffs(target['RaceStartUtc'], now)
+    race = profiles['Session'] == 'R'
+    keep = (race & (profiles['RaceStartUtc'] < race_cutoff) & (profiles['EventName'] != target['EventName'])) | (
+        ~race & (profiles['SessionStartUtc'] < profiles['RaceStartUtc'])
+        & (profiles['SessionStartUtc'] < session_cutoff) & (profiles['RaceStartUtc'] <= target['RaceStartUtc']))
+    return profiles[keep]
+
+
+def find_profile(profiles, name, session, driver, seconds):
+    """The profile row of `driver`'s `seconds` lap in `session` of `name`, or None."""
+    if profiles is None or seconds is None or pd.isna(seconds):
+        return None
+    hit = profiles[(profiles['EventName'] == name) & (profiles['Session'] == session) & (profiles['Driver'] == driver)
+                   & ((profiles['LapSeconds'] - seconds).abs() <= PROFILE_MATCH)]
+    return None if hit.empty else hit.iloc[0]
+
+
+def trace_corr(a, b):
+    """Correlation of two lap profiles' speed by distance (NaN when either has no trace)."""
+    if 'SpeedKmh' not in a or 'SpeedKmh' not in b:
+        return np.nan
+    x, y = np.asarray(a['SpeedKmh'], float), np.asarray(b['SpeedKmh'], float)
+    if x.shape != y.shape or x.std() == 0 or y.std() == 0:
+        return np.nan
+    return float(np.corrcoef(x, y)[0, 1])
+
+
+def reference_profile(profiles, name, ref):
+    """The profile of the reference lap `ref` (practice_reference's tuple) and a note, or (None, note).
+    The reference must match another practice lap of its weekend (MIN_TRACE_CORR) when there is one,
+    so telemetry of the wrong car or time is not taken as the circuit's straights."""
+    row = None if ref is None else find_profile(profiles, name, ref[1], ref[2], ref[0])
+    if row is None:
+        return None, None
+    others = profiles[(profiles['EventName'] == name) & (profiles['Session'] != 'R') & (profiles['Session'] != row['Session'])]
+    corrs = [trace_corr(row, other) for _, other in others.iterrows()]
+    corrs = [c for c in corrs if pd.notna(c)]
+    if corrs and max(corrs) < MIN_TRACE_CORR:
+        return None, (f'{name}: telemetry of the reference lap ({ref[2]}, {ref[1]}) does not match the other '
+                      f'practice laps (speed correlation {max(corrs):.2f}); profile not used')
+    return row, None
+
+
+def zone_split(ref, lap):
+    """Seconds of `lap` in each of ZONES, over the reference lap `ref`'s stretches: straights where
+    `ref` was at full throttle, the other stretches slow or fast corners by `ref`'s speed there. Both
+    are profile rows of the same circuit; the stretch times are scaled to the lap's official time."""
+    flat = np.asarray(ref['FullThrottle'], dtype=bool)
+    secs = np.asarray(lap['BinSeconds'], dtype=float)
+    if len(flat) != len(secs):
+        raise ValueError(f"{ref['EventName']}: lap profiles with {len(flat)} and {len(secs)} stretches")
+    speed = np.asarray(ref['SpeedKmh'], dtype=float)
+    slow = ~flat & (speed < SLOW_CORNER_KMH)
+    secs = secs * float(lap['LapSeconds']) / secs.sum()
+    return np.array([secs[flat].sum(), secs[slow].sum(), secs[~flat & ~slow].sum()])
+
+
+def zone_logs(times):
+    """Per race and zone, log(fastest lap / reference lap) seconds; NaN where either has no time there."""
+    ref = times[[f'{z}Ref' for z in ZONES]].to_numpy(float)
+    fl = times[[f'{z}FL' for z in ZONES]].to_numpy(float)
+    ok = (ref > 0) & (fl > 0)
+    return np.where(ok, np.log(np.where(ok, fl, 1.0) / np.where(ok, ref, 1.0)), np.nan)
+
+
+def zone_ratios(logs, fallback):
+    """Each zone's mean FL / reference ratio over the races in `logs`; `fallback` (a log ratio) for a
+    zone no race had (a circuit without fast corners, say)."""
+    logs = np.asarray(logs, float).reshape(-1, len(ZONES))
+    seen = (~np.isnan(logs)).any(axis=0)
+    means = np.array([np.nanmean(logs[:, i]) if seen[i] else fallback for i in range(len(ZONES))])
+    return np.exp(means)
 
 
 def load_forecast(path):
@@ -775,11 +881,18 @@ def race_table(frame):
 def validate(models, frame, features, min_train_races=MIN_TRAIN_RACES, sigma=SIGMAS, draws=N_DRAWS, seed=SEED):
     """Walk-forward over dry races with known setters: each is predicted from the dry races
     before it, once min_train_races exist. Models without predict_proba are simulated at each
-    sigma in `sigma` and the sigma with the lowest mean log loss is kept for that model.
+    sigma in `sigma`.
 
-    Returns (per_race, summary): per_race has one row per model and fold race at its chosen sigma
+    The sigma is tuned by nested walk-forward: each fold is scored at the sigma with the lowest
+    mean log loss over the folds strictly before it. Those earlier folds were each trained on
+    races before themselves, so they are the inner walk-forward, and a fold's sigma never sees its
+    own setter or a later one. The first fold has no earlier fold and is left out for every model.
+    The deployed sigma (summary's Sigma) is the one the folds before the target select, i.e. all
+    of them.
+
+    Returns (per_race, summary): per_race has one row per model and fold race at its nested sigma
     (Model, RaceId, Sigma, TrainRaces, Setter, Pick, PSetter, LogLoss, Brier, Top1, SetterRank);
-    summary is indexed by model with Folds, Sigma and the mean metrics.
+    summary is indexed by model with Folds, the deployed Sigma and the mean metrics.
     """
     sigmas = tuple(np.atleast_1d(sigma))
     races = race_table(frame)
@@ -810,17 +923,31 @@ def validate(models, frame, features, min_train_races=MIN_TRAIN_RACES, sigma=SIG
     per = pd.DataFrame(rows, columns=columns)
     if per.empty:
         raise ValueError(f'no walk-forward fold: fewer than {min_train_races + 1} dry races with a known setter')
-    keep = []
+    first = per['RaceStartUtc'].min()
+    keep, deployed = [], {}
     for name, rows_m in per.groupby('Model', sort=False):
         if rows_m['Sigma'].notna().any():
-            best = rows_m.groupby('Sigma')['LogLoss'].mean().idxmin()
-            rows_m = rows_m[rows_m['Sigma'] == best]
-        keep.append(rows_m)
+            deployed[name] = best_sigma(rows_m)
+            nested = []
+            for start, fold in rows_m.groupby('RaceStartUtc', sort=True):
+                earlier = rows_m[rows_m['RaceStartUtc'] < start]
+                if not earlier.empty:
+                    nested.append(fold[fold['Sigma'] == best_sigma(earlier)])
+            rows_m = pd.concat(nested) if nested else rows_m.iloc[:0]
+        keep.append(rows_m[rows_m['RaceStartUtc'] > first])
     per = pd.concat(keep, ignore_index=True)
+    if per.empty:
+        raise ValueError(f'no nested walk-forward fold: fewer than {min_train_races + 2} dry races with a known setter')
     summary = per.groupby('Model', sort=False).agg(
-        Folds=('RaceId', 'count'), Sigma=('Sigma', 'first'), LogLoss=('LogLoss', 'mean'), Brier=('Brier', 'mean'),
+        Folds=('RaceId', 'count'), LogLoss=('LogLoss', 'mean'), Brier=('Brier', 'mean'),
         Top1=('Top1', 'mean'), SetterRank=('SetterRank', 'mean'), PSetter=('PSetter', 'mean'))
+    summary.insert(1, 'Sigma', pd.Series(deployed, dtype=float).reindex(summary.index))
     return per, summary
+
+
+def best_sigma(rows):
+    """The sigma with the lowest mean log loss over `rows` (the smallest on a tie)."""
+    return rows.groupby('Sigma')['LogLoss'].mean().idxmin()
 
 
 def paired_bootstrap(per_race, base, other, n=BOOTSTRAP, seed=SEED):
@@ -888,19 +1015,46 @@ def scenario_probs(p_dry, dnf_rate, lambdas, weights):
 # Fastest-lap time (pure)
 
 
-def race_times(names, laps, weekend, wet):
-    """Per race: FLSeconds (race's fastest valid lap), PracticeRef (best dry practice lap) and
-    QualiBest (fastest Q lap when Q was dry)."""
-    rows = []
+def reference_split(name, ref, profiles):
+    """((seconds per zone) of the reference lap `ref` (practice_reference's tuple) or None
+    when it has no usable profile, note or None)."""
+    row, note = reference_profile(profiles, name, ref) if profiles is not None else (None, None)
+    return (None if row is None else zone_split(row, row)), note
+
+
+def race_times(names, laps, weekend, wet, profiles=None):
+    """Per race: FLSeconds (race's fastest valid lap), PracticeRef (best dry practice lap),
+    QualiBest (fastest Q lap when Q was dry) and, from the lap profiles, <zone>Ref (the reference
+    lap's seconds in each of ZONES) and <zone>FL (the fastest lap's, over the same stretches). A fastest lap whose speed trace does not match the reference lap's
+    (MIN_TRACE_CORR) gets no split; the notes say which."""
+    rows, notes = [], []
     for name in names:
         wk = weekend[weekend['EventName'] == name]
         ref = practice_reference(wk, wet) if len(wk) else None
         q = wk[(wk['Session'] == 'Q') & ~np.array([bool(wet.get((name, 'Q'), False))] * len(wk), dtype=bool)]
-        fl = laps.loc[laps['EventName'] == name, 'BestLapSeconds']
-        rows.append(dict(RaceId=name, FLSeconds=fl.min() if len(fl) else np.nan,
-                         PracticeRef=ref[0] if ref else np.nan,
-                         QualiBest=q['BestLapSeconds'].min() if len(q) else np.nan))
-    return pd.DataFrame(rows).set_index('RaceId')
+        race = laps[laps['EventName'] == name]
+        fl = race['BestLapSeconds']
+        row = dict(RaceId=name, FLSeconds=fl.min() if len(fl) else np.nan,
+                   PracticeRef=ref[0] if ref else np.nan,
+                   QualiBest=q['BestLapSeconds'].min() if len(q) else np.nan,
+                   **{f'{z}{k}': np.nan for k in ('Ref', 'FL') for z in ZONES})
+        ref_profile, note = reference_profile(profiles, name, ref) if profiles is not None else (None, None)
+        notes += [note] if note else []
+        if ref_profile is not None:
+            row.update(zip([f'{z}Ref' for z in ZONES], zone_split(ref_profile, ref_profile)))
+            if len(fl):
+                setter = race.loc[fl.idxmin(), 'Driver']
+                fl_profile = find_profile(profiles, name, 'R', setter, fl.min())
+                corr = np.nan if fl_profile is None else trace_corr(ref_profile, fl_profile)
+                if fl_profile is not None and not corr >= MIN_TRACE_CORR:
+                    notes.append(f'{name}: telemetry of the fastest lap ({setter}) does not match the reference '
+                                 f'lap (speed correlation {corr:.2f}); no straight / corner split for this race')
+                elif fl_profile is not None:
+                    row.update(zip([f'{z}FL' for z in ZONES], zone_split(ref_profile, fl_profile)))
+        rows.append(row)
+    frame = pd.DataFrame(rows).set_index('RaceId')
+    frame.attrs['notes'] = notes
+    return frame
 
 
 def venue_offsets(history, wet_history=None):
@@ -920,12 +1074,19 @@ def venue_offsets(history, wet_history=None):
     return h.groupby('CircuitId')['Centred'].mean().to_dict()
 
 
-def time_validate(times, order, conditions, offsets, min_train_races=MIN_TRAIN_RACES):
+def time_validate(times, order, conditions, offsets, min_train_races=MIN_TRAIN_RACES, has_offset=None):
     """Walk-forward MAE of the dry fastest-lap time over dry races in `order`.
 
     Models: 'ref x mean ratio' (best dry practice lap times the mean earlier FL/ref ratio, the
     baseline), 'ref x mean ratio + venue' (the same with per-circuit offsets; `offsets` maps
-    RaceId to a log offset) and 'pole x mean ratio' (dry Q best lap times the mean FL/pole ratio).
+    RaceId to a log offset), 'pole x mean ratio' (dry Q best lap times the mean FL/pole ratio) and,
+    when `times` has lap profiles, CORNER_MODEL (the reference lap's straights, slow corners and fast
+    corners, each times its own mean earlier FL/ref ratio).
+    NESTED_CHOICE is the honest score of the model choice: each fold uses, among the baseline, the
+    venue model (only when the fold's circuit has an offset: `has_offset`, default all races) and
+    the zone model (when it predicts the fold), the one with the lowest MAE over the folds
+    strictly before it that all of them scored, as the target's choice is made. The first fold has
+    no earlier fold and is not scored for it.
     """
     t = times.loc[[r for r in order if conditions.get(r) == 'dry' and r in times.index]]
     t = t.assign(LR=np.log(t['FLSeconds'] / t['PracticeRef']), LQ=np.log(t['FLSeconds'] / t['QualiBest']),
@@ -936,17 +1097,54 @@ def time_validate(times, order, conditions, offsets, min_train_races=MIN_TRAIN_R
         usable = earlier.dropna(subset=['LR'])
         if len(usable) < min_train_races or pd.isna(row['LR']):
             continue
-        preds = {'ref x mean ratio': row['PracticeRef'] * math.exp(usable['LR'].mean()),
-                 'ref x mean ratio + venue': row['PracticeRef'] * math.exp((usable['LR'] - usable['Off']).mean() + row['Off'])}
+        preds = {BASE_MODEL: row['PracticeRef'] * math.exp(usable['LR'].mean()),
+                 VENUE_MODEL: row['PracticeRef'] * math.exp((usable['LR'] - usable['Off']).mean() + row['Off'])}
         q = earlier.dropna(subset=['LQ'])
         if len(q) >= min_train_races and pd.notna(row['QualiBest']):
             preds['pole x mean ratio'] = row['QualiBest'] * math.exp(q['LQ'].mean())
+        if 'StraightRef' in t:
+            split = earlier.dropna(subset=['LR', 'StraightRef', 'StraightFL'])
+            if len(split) >= min_train_races and pd.notna(row['StraightRef']):
+                ratios = zone_ratios(zone_logs(split), split['LR'].mean())
+                preds[CORNER_MODEL] = float(row[[f'{z}Ref' for z in ZONES]].to_numpy(float) @ ratios)
         for model, pred in preds.items():
             rows.append(dict(Model=model, RaceId=race, Pred=pred, Actual=row['FLSeconds'],
                              AbsErr=abs(pred - row['FLSeconds']), LogResid=math.log(row['FLSeconds'] / pred)))
     per = pd.DataFrame(rows, columns=['Model', 'RaceId', 'Pred', 'Actual', 'AbsErr', 'LogResid'])
+    by_model = {m: per[per['Model'] == m].set_index('RaceId') for m in (BASE_MODEL, VENUE_MODEL, CORNER_MODEL)}
+    base = by_model[BASE_MODEL]
+    nested = []
+    for i, race in enumerate(base.index):
+        earlier = base.index[:i]
+        if not len(earlier):
+            continue
+        candidates = [BASE_MODEL] + ([VENUE_MODEL] if has_offset is None or race in has_offset else []) + (
+            [CORNER_MODEL] if race in by_model[CORNER_MODEL].index else [])
+        use = best_time_model(per[per['RaceId'].isin(earlier)], candidates)
+        nested.append(dict(by_model[use].loc[race], Model=NESTED_CHOICE, RaceId=race))
+    if nested:
+        per = pd.concat([per, pd.DataFrame(nested, columns=per.columns)], ignore_index=True)
     summary = per.groupby('Model', sort=False).agg(Folds=('RaceId', 'count'), MAE=('AbsErr', 'mean'))
     return per, summary
+
+
+BASE_MODEL = 'ref x mean ratio'
+VENUE_MODEL = 'ref x mean ratio + venue'
+CORNER_MODEL = 'ref straight + slow / fast corner ratios'
+NESTED_CHOICE = 'model chosen on earlier folds'
+
+
+def best_time_model(per, candidates):
+    """The candidate with the lowest MAE over the folds in `per` that every candidate scored; the
+    first candidate (the baseline) when there are none or on a tie."""
+    scored = per[per['Model'].isin(candidates)]
+    common = set(scored['RaceId'])
+    for model in candidates:
+        common &= set(scored.loc[scored['Model'] == model, 'RaceId'])
+    if not common:
+        return candidates[0]
+    mae = scored[scored['RaceId'].isin(common)].groupby('Model')['AbsErr'].mean()
+    return min(candidates, key=lambda m: (mae.get(m, np.inf), candidates.index(m)))
 
 
 def weighted_quantiles(samples, weights, qs=QUANTILES):
@@ -1055,9 +1253,9 @@ def predict(inputs, weights, weights_source, now, lock=False, challengers=None, 
     conditions, cond_notes = race_conditions(list(events['EventName']), inputs.get('weather'), inputs.get('wet_races', ()))
     notes += cond_notes
     dry_names = [n for n in events['EventName'] if conditions[n] == 'dry']
-    if len(dry_names) < MIN_TRAIN_RACES + 1:
+    if len(dry_names) < MIN_TRAIN_RACES + 2:  # nested: the first fold only tunes sigma for the next
         raise ValueError(f'{len(dry_names)} dry training races before the target; at least {MIN_TRAIN_RACES} are '
-                         f'needed to fit and one more to validate ({MIN_TRAIN_RACES + 1})')
+                         f'needed to fit, one to tune sigma and one more to validate ({MIN_TRAIN_RACES + 2})')
     frame, frame_notes = build_frame(events, laps, weekend, wet, conditions, target, inputs['quali'], inputs.get('results'))
     notes += frame_notes
     q_wet = bool(wet.get((target['EventName'], 'Q'), False))
@@ -1099,15 +1297,18 @@ def predict(inputs, weights, weights_source, now, lock=False, challengers=None, 
 
     # Time.
     order = list(events['EventName'])
-    times = race_times(order, laps, weekend, wet)
+    profiles = filter_profiles(inputs.get('profiles'), target, replay_now)
+    times = race_times(order, laps, weekend, wet, profiles)
+    notes += times.attrs.get('notes', [])
     circuit = inputs.get('circuits', {})
     by_circuit = venue_offsets(inputs.get('venue_history'), inputs.get('wet_history'))
     offsets = {r: by_circuit.get(circuit.get(r), 0.0) for r in order + [target['EventName']]}
-    time_per, time_summary = time_validate(times, order, conditions, offsets)
+    has_offset = {r for r in order if circuit.get(r) in by_circuit}
+    time_per, time_summary = time_validate(times, order, conditions, offsets, has_offset=has_offset)
     use_venue, venue_note = venue_choice(time_summary, circuit.get(target['EventName']), by_circuit)
     if venue_note:
         notes.append(venue_note)
-    time_model = 'ref x mean ratio + venue' if use_venue else 'ref x mean ratio'
+    time_model = VENUE_MODEL if use_venue else BASE_MODEL
     ref = practice_reference(weekend[weekend['EventName'] == target['EventName']], wet)
     dry_times = times.loc[dry_names]
     lr = np.log(dry_times['FLSeconds'] / dry_times['PracticeRef']).dropna()
@@ -1117,6 +1318,26 @@ def predict(inputs, weights, weights_source, now, lock=False, challengers=None, 
     off = pd.Series({r: offsets[r] for r in lr.index})
     target_off = offsets[target['EventName']] if use_venue else 0.0
     dry_pred = ref[0] * math.exp((lr - (off if use_venue else 0)).mean() + target_off)
+    target_split, split_note = reference_split(target['EventName'], ref, profiles)
+    notes += [split_note] if split_note else []
+    split_races = dry_times.dropna(subset=['FLSeconds', 'PracticeRef', 'StraightRef', 'StraightFL'])
+    corner = None
+    if profiles is None:
+        notes.append('no lap_profiles file: the straight / corner time model is not available')
+    elif target_split is None:
+        notes.append(f"{target['EventName']}: the reference lap has no profile; straight / corner time model not used")
+    elif len(split_races) < MIN_TRAIN_RACES:
+        notes.append(f'{len(split_races)} dry training races have lap profiles ({MIN_TRAIN_RACES} needed); '
+                     'straight / corner time model not used')
+    else:
+        ratios = zone_ratios(zone_logs(split_races),
+                             np.log(split_races['FLSeconds'] / split_races['PracticeRef']).mean())
+        corner = dict(zones={z: dict(seconds=float(sec), ratio=float(r)) for z, sec, r in zip(ZONES, target_split, ratios)},
+                      straight_share=float(target_split[0] / ref[0]), slow_corner_kmh=SLOW_CORNER_KMH,
+                      races=len(split_races), point=float(target_split @ ratios))
+        if best_time_model(time_per, [time_model, CORNER_MODEL]) == CORNER_MODEL:
+            time_model, use_venue = CORNER_MODEL, False
+            dry_pred = corner['point']
     resid = time_per.loc[time_per['Model'] == time_model, 'LogResid'].to_numpy()
     if len(resid) < 3:
         resid = (lr - lr.mean()).to_numpy()
@@ -1131,8 +1352,13 @@ def predict(inputs, weights, weights_source, now, lock=False, challengers=None, 
     time_out = scenario_times(ref[0], dry_pred, resid, drying_logs, wet_logs, weights, wet_ref=wet_ref)
     for kind, src in (('drying', drying_src), ('wet', wet_src)):
         time_out[kind]['source'] = src
-    time_out['dry']['source'] = f"{time_model}: mean of {len(lr)} earlier dry FL / best dry practice ratios" + (
-        f', venue offset {target_off:+.4f}' if use_venue else '')
+    if time_model == CORNER_MODEL:
+        time_out['dry']['source'] = f"{time_model}: " + ', '.join(
+            f"{ZONE_NAMES[z]} {v['seconds']:.3f} s x {v['ratio']:.4f}" for z, v in corner['zones'].items()) + (
+            f" (means of {corner['races']} earlier dry races)")
+    else:
+        time_out['dry']['source'] = f"{time_model}: mean of {len(lr)} earlier dry FL / best dry practice ratios" + (
+            f', venue offset {target_off:+.4f}' if use_venue else '')
 
     return dict(target=target, now=now, locked=lock, weights=weights, weights_source=weights_source,
                 features=features, target_q_wet=q_wet, chosen=chosen, reason=reason, sigma=sigma,
@@ -1140,6 +1366,7 @@ def predict(inputs, weights, weights_source, now, lock=False, challengers=None, 
                 pred_ratio=pred_ratio, target_rows=target_rows, time_summary=time_summary,
                 numbers=target_numbers(inputs['quali'].get(target['EventName']), laps),
                 time_model=time_model, use_venue=use_venue, venue_offset=offsets[target['EventName']],
+                corner_split=corner,
                 reference=dict(seconds=ref[0], session=ref[1], driver=ref[2], wet_scenario_seconds=wet_ref),
                 times=time_out, draws=draws, seed=seed,
                 training_races=order, dry_races=dry_names, conditions=conditions, notes=notes,
@@ -1191,7 +1418,8 @@ def to_json(result, written=None):
                    lambdas=result['lambdas']),
         probabilities=drivers,
         time=dict(reference=result['reference'], model=result['time_model'], venue_offset=result['venue_offset'],
-                  venue_offset_used=result['use_venue'], **result['times']),
+                  venue_offset_used=result['use_venue'], straight_corner=result.get('corner_split'),
+                  **result['times']),
         walk_forward=dict(
             probability=result['summary'].reset_index().to_dict('records'),
             bootstrap=result['bootstrap'],
@@ -1222,6 +1450,13 @@ def render_summary(result):
                      + ''.join(f'{100 * probs[k][d]:>7.1f}%' for k in (*SCENARIOS, 'total')))
     ref = result['reference']
     lines += ['', f"Reference: best dry practice lap {_fmt_time(ref['seconds'])} ({ref['driver']}, {ref['session']})"]
+    split = result.get('corner_split')
+    if split:
+        lines.append(f"  {100 * split['straight_share']:.0f}% of the lap flat out; fastest lap / reference over "
+                     f"{split['races']} earlier dry races (corners split at {split['slow_corner_kmh']} km/h): "
+                     + ', '.join(f"{ZONE_NAMES[z]} {v['seconds']:.3f} s x {v['ratio']:.4f}"
+                                 for z, v in split['zones'].items())
+                     + f" = {_fmt_time(split['point'])}")
     for k in (*SCENARIOS, 'weighted'):
         t = result['times'][k]
         point = f"{_fmt_time(t['point'])} " if 'point' in t else ''
@@ -1238,8 +1473,9 @@ def render_summary(result):
     lines.append(f"  -> {result['reason']}")
     lines += ['', 'Time walk-forward (dry races):']
     for model, row in result['time_summary'].iterrows():
-        lines.append(f"  {model:<26}{int(row['Folds']):>3} folds  MAE {row['MAE']:.3f} s")
-    lines.append(f"  -> using {result['time_model']} (venue offset for the target {result['venue_offset']:+.4f})")
+        lines.append(f"  {model:<42}{int(row['Folds']):>3} folds  MAE {row['MAE']:.3f} s")
+    lines.append(f"  -> using {result['time_model']}" + ('' if result['time_model'] == CORNER_MODEL else
+                 f" (venue offset for the target {result['venue_offset']:+.4f})"))
     lines += [f'note: {n}' for n in result['notes']]
     return '\n'.join(lines)
 
@@ -1295,8 +1531,8 @@ def slug(text):
 def venue_choice(time_summary, target_circuit, by_circuit):
     """(use the venue offset, note). The venue model needs the target circuit's own offset: without
     it the training offsets would be removed and nothing added back, biasing the time."""
-    better = ('ref x mean ratio + venue' in time_summary.index
-              and time_summary.loc['ref x mean ratio + venue', 'MAE'] < time_summary.loc['ref x mean ratio', 'MAE'])
+    better = (VENUE_MODEL in time_summary.index
+              and time_summary.loc[VENUE_MODEL, 'MAE'] < time_summary.loc[BASE_MODEL, 'MAE'])
     if better and target_circuit not in by_circuit:
         return False, (f'venue offset not used: the walk-forward prefers it but the target circuit '
                        f'({target_circuit or "not matched"}) has no venue history')
@@ -1354,7 +1590,8 @@ def gather(year, event, out_dir=OUT_DIR, refresh=False, wet_races=(), grid=None,
     paths = dict(fastest_laps=Path(out_dir) / f'fastest_laps_{year}.json',
                  weekend_sessions=Path(out_dir) / f'weekend_sessions_{year}.json',
                  session_weather=Path(out_dir) / f'session_weather_{year}.json',
-                 wet_race_history=Path(out_dir) / 'wet_race_history.json')
+                 wet_race_history=Path(out_dir) / 'wet_race_history.json',
+                 lap_profiles=Path(out_dir) / f'lap_profiles_{year}.json')
     laps, weekend = load_rows(paths['fastest_laps']), load_rows(paths['weekend_sessions'])
     target_rows = weekend[weekend['EventName'] == event]
     if target_rows.empty:
@@ -1418,6 +1655,7 @@ def gather(year, event, out_dir=OUT_DIR, refresh=False, wet_races=(), grid=None,
         notes.append('target qualifying order set by --grid')
     hashes.update({_shown(f): sha256(f) for f in files if Path(f).exists()})
     return dict(target=target, laps=laps, weekend=weekend, weather=weather, wet_history=wet_history,
+                profiles=load_profiles(paths['lap_profiles']),
                 quali=quali, results=results, circuits=circuits, venue_history=history,
                 wet_races=tuple(wet_races), hashes=hashes, notes=notes, replay_now=now)
 

@@ -154,6 +154,7 @@ class LeakageTest(unittest.TestCase):
             with patch.object(fl, 'load_rows', side_effect=lambda p: rows[Path(p).stem.rsplit('_', 1)[0]]), \
                     patch.object(fl, 'load_weather', return_value=None), \
                     patch.object(fl, 'load_wet_history', return_value=None), \
+                    patch.object(fl, 'load_profiles', return_value=None), \
                     patch.object(fl, 'jolpica_schedule', return_value=empty), \
                     patch.object(fl, 'match_rounds', side_effect=lambda s, pairs: {n: rounds[n] for n, _ in pairs}), \
                     patch.object(fl, 'jolpica_qualifying', return_value=empty) as quali, \
@@ -195,6 +196,7 @@ class LeakageTest(unittest.TestCase):
         with patch.object(fl, 'load_rows', side_effect=lambda p: rows[Path(p).stem.rsplit('_', 1)[0]]), \
                 patch.object(fl, 'load_weather', return_value=None), \
                 patch.object(fl, 'load_wet_history', return_value=None), \
+                patch.object(fl, 'load_profiles', return_value=None), \
                 patch.object(fl, 'jolpica_schedule', return_value=empty), \
                 patch.object(fl, 'match_rounds', side_effect=lambda s, pairs: {n: rounds[n] for n, _ in pairs}), \
                 patch.object(fl, 'jolpica_qualifying', return_value=empty) as quali, \
@@ -214,6 +216,7 @@ class LeakageTest(unittest.TestCase):
         with patch.object(fl, 'load_rows', side_effect=lambda p: rows[Path(p).stem.rsplit('_', 1)[0]]), \
                 patch.object(fl, 'load_weather', return_value=None), \
                 patch.object(fl, 'load_wet_history', return_value=None), \
+                patch.object(fl, 'load_profiles', return_value=None), \
                 patch.object(fl, 'jolpica_schedule', return_value=empty), \
                 patch.object(fl, 'match_rounds', side_effect=lambda s, pairs: {n: rounds[n] for n, _ in pairs}), \
                 patch.object(fl, 'jolpica_qualifying', return_value=empty) as quali, \
@@ -309,7 +312,8 @@ class LeakageTest(unittest.TestCase):
         spy = SimpleNamespace(name='spy', fit=spy_fit, predict_ratio=fl.predict_ratio, predict_proba=None)
         per, _ = fl.validate({'spy': spy}, history, fl.NO_QUALI, sigma=SIGMAS, draws=DRAWS)
         starts_by_race = history.groupby('RaceId')['RaceStartUtc'].first()
-        for (_, row), train in zip(per.iterrows(), seen):
+        self.assertEqual(len(seen), len(per) + 1)  # the first fold only tunes sigma for the next
+        for (_, row), train in zip(per.iterrows(), seen[1:]):
             self.assertNotIn(row['RaceId'], train)
             self.assertTrue(all(starts_by_race[r] < starts_by_race[row['RaceId']] for r in train))
         self.assertGreater(len(result['summary']), 0)
@@ -324,6 +328,79 @@ class LeakageTest(unittest.TestCase):
         test.loc[test.index[0], 'GridRank'] = 1e6
         after = fl.predict_ratio(fitted, test)
         pd.testing.assert_series_equal(before.iloc[1:], after.iloc[1:])
+
+    def _history(self):
+        frame = fl.build_frame(*self._frame_args())[0]
+        return frame[~frame['IsTarget']]
+
+    def test_a_folds_sigma_is_chosen_from_earlier_folds_only(self):
+        history = self._history()
+        per, summary = fl.validate({'ridge': fl.RIDGE}, history, fl.NO_QUALI, sigma=SIGMAS, draws=DRAWS)
+        last = per['RaceStartUtc'].max()
+        # Hand the last race's fastest lap to the driver the model rates least likely: only the
+        # last fold's own score and the deployed sigma may change, never an earlier fold's sigma.
+        changed = history.copy()
+        rows = changed.index[changed['RaceStartUtc'] == last]
+        ratio = fl.predict_ratio(fl.fit(changed[changed['RaceStartUtc'] < last], fl.NO_QUALI), changed.loc[rows])
+        changed.loc[rows, 'IsFastest'] = False
+        changed.loc[ratio.idxmax(), 'IsFastest'] = True
+        per2, summary2 = fl.validate({'ridge': fl.RIDGE}, changed, fl.NO_QUALI, sigma=SIGMAS, draws=DRAWS)
+        # The change moves the all-fold sigma, so a fold tuned on all folds would move with it.
+        self.assertNotEqual(summary.loc['ridge', 'Sigma'], summary2.loc['ridge', 'Sigma'])
+        early, early2 = per[per['RaceStartUtc'] < last], per2[per2['RaceStartUtc'] < last]
+        pd.testing.assert_frame_equal(early.reset_index(drop=True), early2.reset_index(drop=True))
+        # The deployed sigma is the one all folds select.
+        full = fl.validate({'ridge': fl.RIDGE}, history, fl.NO_QUALI, sigma=(summary.loc['ridge', 'Sigma'],),
+                           draws=DRAWS)[1]
+        self.assertIn(summary.loc['ridge', 'Sigma'], SIGMAS)
+        self.assertEqual(full.loc['ridge', 'Folds'], summary.loc['ridge', 'Folds'])
+
+    def test_with_one_sigma_the_nested_scores_are_the_plain_walk_forward(self):
+        history = self._history()
+        s = (SIGMAS[0],)
+        per = fl.validate({'ridge': fl.RIDGE}, history, fl.NO_QUALI, sigma=s, draws=DRAWS)[0]
+        races = fl.race_table(history)
+        dry = races[~races['Wet'].astype(bool) & races['Known']].sort_values('RaceStartUtc')
+        expected = []
+        for _, race in dry.iterrows():
+            train_ids = dry.loc[dry['RaceStartUtc'] < race['RaceStartUtc'], 'RaceId']
+            if len(train_ids) < fl.MIN_TRAIN_RACES:
+                continue
+            test = history[history['RaceId'] == race['RaceId']]
+            fitted = fl.fit(history[history['RaceId'].isin(train_ids)], fl.NO_QUALI)
+            probs = fl.simulate_fastest(fl.predict_ratio(fitted, test), test['PriorDnfRate'], s[0], DRAWS, fl.SEED)
+            expected.append((race['RaceId'], fl.score_probs(probs, test)['LogLoss']))
+        self.assertEqual(list(zip(per['RaceId'], per['LogLoss'])), expected[1:])  # less the first fold
+
+    def test_a_folds_venue_choice_uses_only_earlier_folds(self):
+        order = [f'r{i}' for i in range(8)]
+        offsets = dict(zip(order, [0.0, 0.0, 0.0, 0.0, 0.01, -0.01, 0.0, 0.02]))
+        fl_s = [88.0 * math.exp(0.02 + offsets[r]) for r in order]  # the offsets explain the times
+        times = pd.DataFrame(dict(FLSeconds=fl_s, PracticeRef=[88.0] * 8, QualiBest=[np.nan] * 8), index=order)
+        conditions = dict.fromkeys(order, 'dry')
+        per, summary = fl.time_validate(times, order, conditions, offsets)
+        nested = per[per['Model'] == fl.NESTED_CHOICE].set_index('RaceId')
+        base = per[per['Model'] == 'ref x mean ratio'].set_index('RaceId')
+        venue = per[per['Model'] == 'ref x mean ratio + venue'].set_index('RaceId')
+        self.assertEqual(list(nested.index), list(base.index[1:]))  # the first fold has no earlier fold
+        used = []
+        for i, race in enumerate(base.index[1:], start=1):
+            earlier = base.index[:i]
+            use = venue.loc[earlier, 'AbsErr'].mean() < base.loc[earlier, 'AbsErr'].mean()
+            self.assertAlmostEqual(nested.loc[race, 'Pred'], (venue if use else base).loc[race, 'Pred'])
+            used.append(use)
+        self.assertTrue(any(used))  # the venue model wins some earlier folds here
+        # Changing the last race's time changes no earlier fold's choice or prediction.
+        times2 = times.copy()
+        times2.loc['r7', 'FLSeconds'] = 95.0
+        nested2 = fl.time_validate(times2, order, conditions, offsets)[0]
+        nested2 = nested2[nested2['Model'] == fl.NESTED_CHOICE].set_index('RaceId')
+        pd.testing.assert_series_equal(nested['Pred'].iloc[:-1], nested2['Pred'].iloc[:-1])
+        # A fold whose circuit has no offset never uses the venue model.
+        no_offset = fl.time_validate(times, order, conditions, offsets, has_offset=set())[0]
+        no_offset = no_offset[no_offset['Model'] == fl.NESTED_CHOICE].set_index('RaceId')
+        pd.testing.assert_series_equal(no_offset['Pred'], base.loc[no_offset.index, 'Pred'], check_names=False)
+        self.assertFalse(np.allclose(nested['Pred'], base.loc[nested.index, 'Pred']))
 
     def _frame_args(self):
         inputs = make_inputs()
@@ -372,7 +449,9 @@ class GuardTest(unittest.TestCase):
     def test_the_floor_counts_the_race_held_out_for_validation(self):
         with self.assertRaisesRegex(ValueError, 'one more to validate'):
             run(make_inputs(n=4))  # four dry races fit a model but leave no fold
-        run(make_inputs(n=5))
+        with self.assertRaisesRegex(ValueError, 'one to tune sigma and one more to validate'):
+            run(make_inputs(n=5))  # one fold, and it has no earlier fold to tune its sigma on
+        run(make_inputs(n=6))
 
     def test_wet_races_do_not_count_as_training_races(self):
         inputs = make_inputs(n=5)
@@ -905,6 +984,168 @@ class FeatureTest(unittest.TestCase):
         result = run(make_inputs(), challengers={'flat': flat})
         self.assertIn('flat', result['summary'].index)
         self.assertEqual(result['chosen'], 'ridge')
+
+
+def profile(name, start, session, driver, seconds, share, bins=100):
+    """A lap profile row: the first `share` of the stretches flat out, taking `share` of the lap time."""
+    flat = int(round(share * bins))
+    secs = [seconds * share / flat] * flat + [seconds * (1 - share) / (bins - flat)] * (bins - flat)
+    return dict(EventName=name, RaceStartUtc=start, Session=session,
+                SessionStartUtc=start if session == 'R' else start - timedelta(hours=26), Driver=driver,
+                DriverNumber='1', LapSeconds=seconds, LapNumber=10, BinSeconds=secs,
+                FullThrottle=[1] * flat + [0] * (bins - flat),
+                SpeedKmh=[300.0 - 2 * i for i in range(flat)] + [120.0 + (i % 7) * 10 for i in range(bins - flat)])
+
+
+def with_profiles(inputs, corner_ratio=1.06, straight_ratio=1.0):
+    """Profiles for every race's reference lap and fastest lap, and fastest laps rescaled so that each
+    race's straights take straight_ratio and its corners corner_ratio times the reference lap's. The
+    straight share differs between circuits (20% to 62%), so one overall ratio cannot fit them all."""
+    laps, weekend = inputs['laps'].copy(), inputs['weekend']
+    names = list(dict.fromkeys(laps['EventName'])) + [TARGET]
+    rows = []
+    for i, name in enumerate(names):
+        share = 0.2 + 0.06 * (i % 8)
+        wk = weekend[weekend['EventName'] == name]
+        seconds, session, driver = fl.practice_reference(wk, {})
+        start = wk['RaceStartUtc'].iloc[0]
+        rows.append(profile(name, start, session, driver, seconds, share))
+        if name == TARGET:
+            continue
+        straight, corner = seconds * share * straight_ratio, seconds * (1 - share) * corner_ratio
+        race = laps['EventName'] == name
+        scale = (straight + corner) / laps.loc[race, 'BestLapSeconds'].min()
+        laps.loc[race, 'BestLapSeconds'] = laps.loc[race, 'BestLapSeconds'] * scale
+        setter = laps.loc[laps.loc[race, 'BestLapSeconds'].idxmin(), 'Driver']
+        # The race lap goes the same distance; it is timed over the reference lap's stretches.
+        lap = profile(name, start, 'R', setter, straight + corner, straight / (straight + corner))
+        lap['FullThrottle'], lap['SpeedKmh'] = rows[-1]['FullThrottle'], rows[-1]['SpeedKmh']
+        lap['BinSeconds'] = ([straight / sum(rows[-1]['FullThrottle'])] * sum(rows[-1]['FullThrottle'])
+                             + [corner / (100 - sum(rows[-1]['FullThrottle']))] * (100 - sum(rows[-1]['FullThrottle'])))
+        rows.append(lap)
+    return dict(inputs, laps=laps, profiles=pd.DataFrame(rows))
+
+
+class StraightCornerTest(unittest.TestCase):
+    def test_zone_split_times_a_lap_over_the_reference_laps_straights_and_corners(self):
+        ref = dict(EventName='X', LapSeconds=10.0, BinSeconds=[1.0] * 10, FullThrottle=[1] * 4 + [0] * 6,
+                   SpeedKmh=[300.0] * 4 + [100.0] * 2 + [250.0] * 4)
+        lap = dict(EventName='X', LapSeconds=11.0, BinSeconds=[1.0] * 10, FullThrottle=[1] * 10, SpeedKmh=[300.0] * 10)
+        np.testing.assert_allclose(fl.zone_split(ref, ref), [4.0, 2.0, 4.0])
+        # Scaled to the official 11.0 s, and cut by ref's throttle and speed, not the lap's own.
+        np.testing.assert_allclose(fl.zone_split(ref, lap), [4.4, 2.2, 4.4])
+
+    def test_a_zone_no_earlier_race_had_takes_the_whole_lap_ratio(self):
+        logs = np.array([[0.01, 0.03, np.nan], [0.03, 0.05, np.nan]])
+        np.testing.assert_allclose(fl.zone_ratios(logs, 0.04), np.exp([0.02, 0.04, 0.04]))
+
+    def test_the_corner_model_fits_circuits_with_different_straights(self):
+        order = [f'r{i}' for i in range(8)]
+        shares = [0.2, 0.6, 0.3, 0.7, 0.25, 0.5, 0.65, 0.35]
+        ref = 90.0
+        # Slow corners take a third of the corner time; the race is 2% slower there and 7% in fast ones.
+        times = pd.DataFrame(dict(
+            PracticeRef=ref, QualiBest=np.nan, StraightRef=[ref * s for s in shares],
+            SlowCornerRef=[ref * (1 - s) / 3 for s in shares], FastCornerRef=[ref * (1 - s) * 2 / 3 for s in shares]),
+            index=order)
+        for zone, ratio in (('Straight', 1.002), ('SlowCorner', 1.02), ('FastCorner', 1.07)):
+            times[f'{zone}FL'] = times[f'{zone}Ref'] * ratio
+        times['FLSeconds'] = times[['StraightFL', 'SlowCornerFL', 'FastCornerFL']].sum(axis=1)
+        per, summary = fl.time_validate(times, order, dict.fromkeys(order, 'dry'), {})
+        self.assertAlmostEqual(summary.loc[fl.CORNER_MODEL, 'MAE'], 0.0, places=9)
+        self.assertGreater(summary.loc[fl.BASE_MODEL, 'MAE'], 0.5)
+        nested = per[per['Model'] == fl.NESTED_CHOICE].set_index('RaceId')
+        corner = per[per['Model'] == fl.CORNER_MODEL].set_index('RaceId')
+        pd.testing.assert_series_equal(nested['Pred'], corner.loc[nested.index, 'Pred'])
+
+    def test_a_prediction_uses_straight_and_corner_ratios_when_they_validate_better(self):
+        result = run(with_profiles(make_inputs(n=10)))
+        self.assertEqual(result['time_model'], fl.CORNER_MODEL)
+        zones = result['corner_split']['zones']
+        self.assertAlmostEqual(zones['Straight']['ratio'], 1.0, places=9)
+        self.assertAlmostEqual(zones['SlowCorner']['ratio'], 1.06, places=9)  # the helper's corners are all slow
+        self.assertEqual(zones['FastCorner']['seconds'], 0.0)
+        ref = result['reference']['seconds']
+        self.assertAlmostEqual(sum(v['seconds'] for v in zones.values()), ref, places=6)
+        self.assertAlmostEqual(result['times']['dry']['point'],
+                               zones['Straight']['seconds'] + 1.06 * zones['SlowCorner']['seconds'], places=6)
+        self.assertFalse(result['use_venue'])
+        self.assertIn('straight_corner', fl.to_json(result)['time'])
+        self.assertIn('slow corners', fl.render_summary(result))
+
+    def test_without_profiles_the_ratio_model_is_used_and_said_so(self):
+        result = run(make_inputs(n=10))
+        self.assertEqual(result['time_model'], fl.BASE_MODEL)
+        self.assertIsNone(result['corner_split'])
+        self.assertTrue(any('no lap_profiles file' in n for n in result['notes']))
+
+    def test_the_corner_model_is_not_used_when_it_validates_worse(self):
+        # Every fastest lap is exactly 1.03 times its reference lap (the plain ratio is right), and the
+        # race laps' split between straights and corners is noise: the corner model only loses.
+        inputs = with_profiles(make_inputs(n=10))
+        laps, profiles = inputs['laps'].copy(), inputs['profiles'].copy()
+        rng = np.random.default_rng(0)
+        for name in laps['EventName'].unique():
+            race = laps['EventName'] == name
+            ref = fl.practice_reference(inputs['weekend'][inputs['weekend']['EventName'] == name], {})[0]
+            laps.loc[race, 'BestLapSeconds'] *= 1.03 * ref / laps.loc[race, 'BestLapSeconds'].min()
+            i = profiles.index[(profiles['EventName'] == name) & (profiles['Session'] == 'R')][0]
+            flat = np.array(profiles.at[i, 'FullThrottle'], bool)
+            straight = 1.03 * ref * rng.uniform(0.2, 0.7)
+            secs = np.where(flat, straight / flat.sum(), (1.03 * ref - straight) / (~flat).sum())
+            profiles.at[i, 'BinSeconds'], profiles.at[i, 'LapSeconds'] = list(secs), 1.03 * ref
+        result = run(dict(inputs, laps=laps, profiles=profiles))
+        mae = result['time_summary']['MAE']
+        self.assertGreater(mae[fl.CORNER_MODEL], mae[fl.BASE_MODEL])
+        self.assertEqual(result['time_model'], fl.BASE_MODEL)
+        self.assertIsNotNone(result['corner_split'])  # measured and reported, just not used
+
+    def test_profiles_of_the_target_race_and_later_races_are_never_used(self):
+        inputs = with_profiles(make_inputs(n=10))
+        clean = run(inputs)
+        p = inputs['profiles']
+        ref = p[(p['EventName'] == TARGET)].iloc[0]
+        leaked = [dict(profile(TARGET, TARGET_START, 'R', 'AAA', 70.0, 0.9), FullThrottle=ref['FullThrottle']),
+                  profile('Later Grand Prix', TARGET_START + timedelta(days=7), 'R', 'AAA', 70.0, 0.9)]
+        result = run(dict(inputs, profiles=pd.concat([p, pd.DataFrame(leaked)], ignore_index=True)))
+        self.assertEqual(result['times'], clean['times'])
+        kept = fl.filter_profiles(pd.concat([p, pd.DataFrame(leaked)], ignore_index=True), inputs['target'])
+        self.assertFalse(((kept['EventName'] == TARGET) & (kept['Session'] == 'R')).any())
+        self.assertNotIn('Later Grand Prix', set(kept['EventName']))
+        self.assertTrue(((kept['EventName'] == TARGET) & (kept['Session'] != 'R')).any())  # its practice is allowed
+
+    def test_a_replay_does_not_use_a_practice_profile_from_after_its_now(self):
+        inputs = with_profiles(make_inputs(n=10))
+        p = inputs['profiles']
+        target_practice = p[(p['EventName'] == TARGET) & (p['Session'] != 'R')]
+        now = target_practice['SessionStartUtc'].min() - timedelta(hours=1)
+        kept = fl.filter_profiles(p, inputs['target'], now)
+        self.assertFalse((kept['EventName'] == TARGET).any())
+
+    def test_telemetry_that_does_not_match_the_circuit_is_not_used(self):
+        inputs = with_profiles(make_inputs(n=10))
+        p = inputs['profiles'].copy()
+        bad = p.index[(p['EventName'] == 'Race 3 Grand Prix') & (p['Session'] == 'R')][0]
+        p.at[bad, 'SpeedKmh'] = list(np.random.default_rng(1).uniform(100, 300, 100))
+        result = run(dict(inputs, profiles=p))
+        self.assertEqual(result['corner_split']['races'], run(inputs)['corner_split']['races'] - 1)
+        self.assertTrue(any('Race 3 Grand Prix: telemetry of the fastest lap' in n for n in result['notes']))
+        # A target reference lap unlike the weekend's other practice laps is not used either.
+        p = inputs['profiles'].copy()
+        ref = p[(p['EventName'] == TARGET)].iloc[0]
+        other = dict(ref.to_dict(), Session='FP1' if ref['Session'] != 'FP1' else 'FP2', LapSeconds=99.0,
+                     SpeedKmh=list(np.random.default_rng(2).uniform(100, 300, 100)))
+        result = run(dict(inputs, profiles=pd.concat([p, pd.DataFrame([other])], ignore_index=True)))
+        self.assertIsNone(result['corner_split'])
+        self.assertEqual(result['time_model'], fl.BASE_MODEL)
+        self.assertTrue(any(f'{TARGET}: telemetry of the reference lap' in n for n in result['notes']))
+
+    def test_a_profile_of_another_lap_is_not_matched(self):
+        row = profile('X', TARGET_START, 'FP2', 'AAA', 80.0, 0.5)
+        frame = pd.DataFrame([row])
+        self.assertIsNotNone(fl.find_profile(frame, 'X', 'FP2', 'AAA', 80.001))
+        self.assertIsNone(fl.find_profile(frame, 'X', 'FP2', 'AAA', 80.01))
+        self.assertIsNone(fl.find_profile(frame, 'X', 'FP3', 'AAA', 80.0))
 
 
 if __name__ == '__main__':

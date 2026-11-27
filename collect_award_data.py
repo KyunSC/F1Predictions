@@ -266,6 +266,23 @@ def fetch_openf1(endpoint, session_key, cache_dir=CACHE_DIR / 'openf1', refresh=
     return rows
 
 
+def fetch_car_data(session_key, number, start, end, cache_dir=CACHE_DIR / 'openf1', refresh=False):
+    """OpenF1 car_data (speed, throttle, brake and more, a few samples a second) of one car in a
+    time window, cached on disk when not empty."""
+    stamp = f'{start:%Y%m%dT%H%M%S}'
+    path = Path(cache_dir) / f'car_data-{session_key}-{number}-{stamp}.json'
+    cached = None if refresh else _read_cache(path)
+    if cached is not None:
+        return cached
+    rows = get_json(f'{OPENF1_API}/car_data?session_key={session_key}&driver_number={number}'
+                    f'&date%3E={start:%Y-%m-%dT%H:%M:%S}&date%3C={end:%Y-%m-%dT%H:%M:%S}', missing=[])
+    if not isinstance(rows, list):
+        raise DownloadError(f'OpenF1 car_data for session {session_key}: expected a list, got {rows!r:.200}')
+    if rows:
+        _write_cache(path, rows)
+    return rows
+
+
 def openf1_sessions(year):
     """OpenF1's session list for the year. Not cached: sessions are added as the season runs."""
     sessions = get_json(f'{OPENF1_API}/sessions?year={year}', missing=[])
@@ -794,6 +811,8 @@ def _json_value(value):
         return None if np.isnan(value) else float(value)
     if isinstance(value, np.bool_):
         return bool(value)
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return [_json_value(v) for v in value]
     if value is None or (not isinstance(value, (str, bool, int)) and pd.isna(value)):
         return None
     return value
